@@ -1,0 +1,22 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: fiap-x-vcosta/actions/.github/workflows/deploy.yml@main
+    with:
+      image_name: bff-service
+      deployment_name: bff
+      k8s_secret_name: bff
+      smoke_url: https://api.vcosta-fiap.online/bff/health
+      smoke_mode: https
+      app_config_sm_secret: bff-service-app-config
+    secrets:
+      DD_API_KEY: ${{ secrets.DD_API_KEY }}
+      SERVICE_AUTH_KEY: ${{ secrets.SERVICE_AUTH_KEY }}

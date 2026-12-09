@@ -7,8 +7,8 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) (RNF04, [ADR 0
 ## Escopo
 
 - Agrega `autenticacao`, `upload` e `processamento-api` via HTTP interno (gateways tipados)
-- Redis próprio (compose / Memorystore na Parte 3) — cache-aside de progresso (TTL default **3s**)
-- Rate limit na borda: **Cloud Armor** no Terraform deste serviço (Parte 3); **não** há rate limit no compose local
+- Redis próprio (compose / Memorystore BASIC) — cache-aside de progresso (TTL default **3s**)
+- Rate limit na borda: **Cloud Armor** regional + `GCPBackendPolicy` no Service `bff`; **não** há rate limit no compose local
 - **Sem** Cloud SQL; **sem** Pub/Sub; **sem** buckets de mídia
 - Smoke GCP via [`e2e`](https://github.com/fiap-x-vcosta/e2e) (`demo-up` / `demo-down`)
 - Collection Requestly: [`docs/requestly/bff.requestly.json`](docs/requestly/bff.requestly.json) (var `bffBaseUrl` no env compartilhado do `e2e`)
@@ -39,14 +39,37 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 
 ### Rate limit (GCP)
 
-Cloud Armor (Parte 3), por IP, `deny-429`:
+Cloud Armor Standard (policy `bff-armor`), por IP, `deny(429)`:
 
-- **5 req / 60 s:** registro, login, JWKS, `POST /bff/videos`
+- **5 req / 60 s:** `/bff/auth/*`, JWKS, `POST /bff/videos`
 - **60 req / 60 s:** demais rotas sob `/bff`
+
+A policy sobe/desce com `tf-apply` / `tf-destroy` deste repo (~US$ 5/policy + US$ 1/rule/mês enquanto existir). **Sempre** destruir na janela (`demo-down`) para não sangrar custo.
+
+## Infra (Terraform)
+
+State: `gs://fiap-x-vcosta-tfstate/bff-service`. Rede/PSA via remote state do [`infra-bootstrap`](https://github.com/fiap-x-vcosta/infra-bootstrap).
+
+| Recurso | Papel |
+|---------|--------|
+| Memorystore Redis BASIC `bff-redis` | Cache-aside progresso |
+| Cloud Armor regional `bff-armor` | Rate limit na borda |
+| Secret Manager `bff-service-app-config` | Downstream BaseUrls + Redis host:port |
+
+Apply/destroy **manuais** (`workflow_dispatch`). Sem Cloud SQL.
+
+## Kubernetes
+
+| Objeto | Nome |
+|--------|------|
+| Deployment / Service / HTTPRoute / HPA / GCPBackendPolicy | `bff` |
+| ServiceAccount (WI → GSA) | `bff-service` |
+| ConfigMap / Secret | `bff` |
+| Path público | `/bff` → Service `bff:80` |
 
 ## Layout
 
-Clean Architecture: `Domain` ← `Application` ← `Infrastructure` / `Api`. Controllers em `Business/` (Parte 2).
+Clean Architecture: `Domain` ← `Application` ← `Infrastructure` / `Api`. Controllers em `Business/`.
 
 ## Local
 
@@ -82,7 +105,8 @@ dotnet test tests/UnitTests/UnitTests.csproj -c Release \
 dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
 ```
 
-## CI
+## CI / CD
 
-- `ci-dotnet` via [`actions`](https://github.com/fiap-x-vcosta/actions) (Sonar key `fiap-x-vcosta_bff-service`)
-- Terraform / deploy / HTTPRoute / Armor: Parte 3
+- `ci-dotnet` + `ci-terraform` via [`actions`](https://github.com/fiap-x-vcosta/actions)
+- `build-push` em push `main`
+- `tf-apply` / `tf-destroy` / `deploy` manuais (`deploy` smoke HTTPS `https://api.vcosta-fiap.online/bff/health`)
