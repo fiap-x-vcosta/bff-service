@@ -30,14 +30,17 @@ public sealed class ListarVideosQueryHandlerTests
                 ],
                 null));
 
+        var userId = Guid.NewGuid();
         var progresso = new ProgressoDto(videoId, "Processando", 2, 10, 20);
         var reader = new Mock<IProgressoReader>();
-        reader.Setup(r => r.GetAsync(videoId, It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.GetAsync(userId, videoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(progresso);
 
         var sut = new ListarVideosQueryHandler(upload.Object, reader.Object);
 
-        var result = await sut.Handle(new ListarVideosQuery(20, null, "Bearer t"), CancellationToken.None);
+        var result = await sut.Handle(
+            new ListarVideosQuery(20, null, "Bearer t", userId),
+            CancellationToken.None);
 
         Assert.Single(result.Items);
         Assert.Equal(progresso, result.Items[0].Progresso);
@@ -72,13 +75,14 @@ public sealed class ListarVideosQueryHandlerTests
                 ],
                 "next"));
 
+        var userId = Guid.NewGuid();
         var reader = new Mock<IProgressoReader>();
-        reader.Setup(r => r.GetAsync(videoId, It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.GetAsync(userId, videoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((ProgressoDto?)null);
 
         var sut = new ListarVideosQueryHandler(upload.Object, reader.Object);
 
-        var result = await sut.Handle(new ListarVideosQuery(10, null, "t"), CancellationToken.None);
+        var result = await sut.Handle(new ListarVideosQuery(10, null, "t", userId), CancellationToken.None);
 
         Assert.Null(result.Items[0].Progresso);
         Assert.Equal("next", result.NextCursor);

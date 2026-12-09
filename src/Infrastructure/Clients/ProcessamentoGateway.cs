@@ -11,11 +11,14 @@ public sealed class ProcessamentoGateway(HttpClient http, IConfiguration configu
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<ProgressoDto?> ObterProgressoAsync(Guid videoId, CancellationToken cancellationToken)
+    public async Task<ProgressoDto?> ObterProgressoAsync(
+        Guid videoId,
+        Guid userId,
+        CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            $"system/processamento/videos/{videoId:D}/progresso");
+            $"system/processamento/videos/{videoId:D}/progresso?userId={userId:D}");
         ApplyServiceKey(request);
 
         using var response = await http.SendAsync(request, cancellationToken);

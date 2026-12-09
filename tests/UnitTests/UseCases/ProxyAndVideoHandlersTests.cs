@@ -64,24 +64,25 @@ public sealed class ProxyAndVideoHandlersTests
     public async Task ObterProgresso_WhenNull_ThrowsNotFound()
     {
         var reader = new Mock<IProgressoReader>();
-        reader.Setup(r => r.GetAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.GetAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ProgressoDto?)null);
 
         await Assert.ThrowsAsync<DomainNotFoundException>(() =>
             new ObterProgressoQueryHandler(reader.Object)
-                .Handle(new ObterProgressoQuery(Guid.NewGuid()), CancellationToken.None));
+                .Handle(new ObterProgressoQuery(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None));
     }
 
     [Fact]
     public async Task ObterProgresso_WhenFound_ReturnsDto()
     {
         var videoId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
         var dto = new ProgressoDto(videoId, "Processando", 1, 2, 50);
         var reader = new Mock<IProgressoReader>();
-        reader.Setup(r => r.GetAsync(videoId, It.IsAny<CancellationToken>())).ReturnsAsync(dto);
+        reader.Setup(r => r.GetAsync(userId, videoId, It.IsAny<CancellationToken>())).ReturnsAsync(dto);
 
         var result = await new ObterProgressoQueryHandler(reader.Object)
-            .Handle(new ObterProgressoQuery(videoId), CancellationToken.None);
+            .Handle(new ObterProgressoQuery(videoId, userId), CancellationToken.None);
 
         Assert.Equal(dto, result);
     }

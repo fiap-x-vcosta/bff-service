@@ -13,11 +13,12 @@ public sealed class DistributedProgressCacheTests
         var memory = new MemoryDistributedCache(
             Microsoft.Extensions.Options.Options.Create(new MemoryDistributedCacheOptions()));
         var sut = new DistributedProgressCache(memory);
+        var userId = Guid.NewGuid();
         var videoId = Guid.NewGuid();
 
         // Act
-        await sut.SetAsync(videoId, "{\"n\":1,\"total\":10}", TimeSpan.FromSeconds(3), CancellationToken.None);
-        var payload = await sut.GetAsync(videoId, CancellationToken.None);
+        await sut.SetAsync(userId, videoId, "{\"n\":1,\"total\":10}", TimeSpan.FromSeconds(3), CancellationToken.None);
+        var payload = await sut.GetAsync(userId, videoId, CancellationToken.None);
 
         // Assert
         Assert.Equal("{\"n\":1,\"total\":10}", payload);
@@ -32,7 +33,7 @@ public sealed class DistributedProgressCacheTests
         var sut = new DistributedProgressCache(memory);
 
         // Act
-        var payload = await sut.GetAsync(Guid.NewGuid(), CancellationToken.None);
+        var payload = await sut.GetAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
 
         // Assert
         Assert.Null(payload);

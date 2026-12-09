@@ -17,9 +17,9 @@ public sealed class ProgressoReader(
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<ProgressoDto?> GetAsync(Guid videoId, CancellationToken cancellationToken)
+    public async Task<ProgressoDto?> GetAsync(Guid userId, Guid videoId, CancellationToken cancellationToken)
     {
-        var cached = await cache.GetAsync(videoId, cancellationToken);
+        var cached = await cache.GetAsync(userId, videoId, cancellationToken);
         if (!string.IsNullOrWhiteSpace(cached))
         {
             try
@@ -34,14 +34,14 @@ public sealed class ProgressoReader(
 
         try
         {
-            var dto = await processamento.ObterProgressoAsync(videoId, cancellationToken);
+            var dto = await processamento.ObterProgressoAsync(videoId, userId, cancellationToken);
             if (dto is null)
             {
                 return null;
             }
 
             var payload = JsonSerializer.Serialize(dto, JsonOptions);
-            await cache.SetAsync(videoId, payload, options.Value.Ttl, cancellationToken);
+            await cache.SetAsync(userId, videoId, payload, options.Value.Ttl, cancellationToken);
             return dto;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
