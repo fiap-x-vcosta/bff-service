@@ -10,29 +10,48 @@ BFF do sistema FIAP X (`bff`). Org [`fiap-x-vcosta`](https://github.com/fiap-x-v
 4. README autocontido na org — sem links para material fora do Git da org.
 5. Canon de produto: [`fiap-x-vcosta/docs`](https://github.com/fiap-x-vcosta/docs).
 
-## Layout (alvo)
+## Layout
 
 | Peça | Papel |
 |------|--------|
-| `src/Domain` | Mínimo (sem persistência SQL) |
-| `src/Application` | UseCases MediatR + ports (HTTP clients, cache) |
-| `src/Infrastructure` | Redis cache-aside, HttpClients |
-| `src/Api` | Controllers `Business/`; `UsePathBase("/bff")`; health; Swagger |
+| `src/Domain` | Exceptions de domínio (sem SQL) |
+| `src/Application` | Options, ports (gateways/cache), chaves de cache |
+| `src/Infrastructure` | Redis/`IDistributedCache`, HttpClients tipados |
+| `src/Api` | `UsePathBase("/bff")`, JWT/JWKS, Problem Details, health, Swagger |
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch) |
-| `tests/IntegrationTests` | HTTP (+ Testcontainers Redis quando couber) |
-| `terraform/` | Memorystore BASIC + Cloud Armor + SM app-config; **sem** Cloud SQL |
-| `k8s/` | Deployment + Service `bff` + WI + **HTTPRoute** `/bff` + GCPBackendPolicy (Armor) |
+| `tests/IntegrationTests` | HTTP health sob `/bff` |
+| `terraform/` | Memorystore + Cloud Armor + SM (Parte 3) |
+| `k8s/` | Service `bff` + HTTPRoute `/bff` + GCPBackendPolicy (Parte 3) |
 | `Dockerfile` | BuildKit + secret `nuget_token` |
-| `docker-compose.yml` | API + Redis |
-| `docs/requestly/` | Collection **sem** `environments` |
-| `.github/workflows/` | `ci-dotnet` + `ci-terraform`; `build-push`; `deploy` / `tf-*` manuais |
+| `docker-compose.yml` | Redis + API (profile `app`, porta 8084) |
+| `docs/requestly/` | Collection **sem** `environments` (Parte 2+) |
+| `.github/workflows/` | `ci-dotnet`; `ci-terraform` / `deploy` / `tf-*` na Parte 3 |
 | `nuget.config` | `building-blocks` → GitHub Packages (`%NUGET_AUTH_TOKEN%`) |
 
 Dependências apontam para dentro. Sem comentários narrativos em C#. Apply/destroy/deploy GCP só com confirmação humana. Smoke canônico via e2e.
 
 ## Regras canônicas (resumo)
 
-- PathBase público `/bff`; rotas de produto (`auth`, `videos`, …) sem prefixo `consultas`
+- PathBase público `/bff`; rotas de produto sem prefixo de nome de repo
 - Progresso: miss Redis → `processamento-api`; falha parcial → `progresso: null`
 - Rate limit: Cloud Armor (não middleware na API); local sem Armor
 - Account id / KSA / imagem: `bff-service`; Service k8s: `bff`
+- TTL progresso: const default **3s** (`ProgressCacheOptions.DefaultTtlSeconds`)
+
+## Comandos
+
+```bash
+export NUGET_AUTH_TOKEN=… # PAT read:packages
+dotnet restore bff-service.sln
+dotnet build bff-service.sln -c Release
+dotnet test tests/UnitTests/UnitTests.csproj -c Release \
+  /p:CollectCoverage=true \
+  /p:CoverletOutputFormat=cobertura \
+  /p:CoverletOutput=../../test-results/coverage/coverage \
+  /p:Include=[Domain]*%2c[Application]*%2c[Infrastructure]*%2c[Api]* \
+  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs \
+  /p:Threshold=80 \
+  /p:ThresholdType=line%2Cbranch \
+  /p:ThresholdStat=minimum
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
+```

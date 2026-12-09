@@ -1,0 +1,79 @@
+using Api.Extensions;
+using BuildingBlocks.Http.Logging;
+using Serilog;
+using Serilog.Formatting.Compact;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console(new RenderedCompactJsonFormatter())
+    .CreateBootstrapLogger();
+
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    TryLoadJwtPublicKey(builder);
+
+    builder.Host.UseSerilog(DatadogLogging.Configure);
+    builder.Services.AddApiServices(builder.Configuration);
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen(options =>
+    {
+        options.CustomSchemaIds(type => type.FullName?.Replace("+", ".", StringComparison.Ordinal) ?? type.Name);
+    });
+
+    var app = builder.Build();
+    app.UseApiConfiguration();
+
+    app.MapGet("/health", () => Results.Text("OK"));
+
+    await app.RunAsync();
+}
+catch (Exception ex) when (ex is not HostAbortedException)
+{
+    Log.Fatal(ex, "Aplicação encerrada inesperadamente");
+    throw;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}
+
+static void TryLoadJwtPublicKey(WebApplicationBuilder webApplicationBuilder)
+{
+    var configuredPath = webApplicationBuilder.Configuration["Jwt:Schemes:Usuario:PublicKeyPemFile"];
+    var candidates = new List<string>();
+    if (!string.IsNullOrWhiteSpace(configuredPath))
+    {
+        candidates.Add(configuredPath);
+    }
+
+    if (webApplicationBuilder.Environment.IsDevelopment())
+    {
+        candidates.Add(Path.GetFullPath(
+            Path.Combine(webApplicationBuilder.Environment.ContentRootPath, "..", "..", ".local", "jwt", "public.pem")));
+        candidates.Add(Path.GetFullPath(
+            Path.Combine(
+                webApplicationBuilder.Environment.ContentRootPath,
+                "..",
+                "..",
+                "..",
+                "autenticacao-service",
+                ".local",
+                "jwt",
+                "public.pem")));
+    }
+
+    var publicKeyPath = candidates.FirstOrDefault(File.Exists);
+    if (publicKeyPath is null)
+    {
+        return;
+    }
+
+    var publicPem = File.ReadAllText(publicKeyPath);
+    webApplicationBuilder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Jwt:Schemes:Usuario:PublicKeyPem"] = publicPem
+    });
+}
+
+public partial class Program;
