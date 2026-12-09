@@ -8,7 +8,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) (RNF04, [ADR 0
 
 - Agrega `autenticacao`, `upload` e `processamento-api` via HTTP interno (gateways tipados)
 - Redis próprio (compose / Memorystore BASIC) — cache-aside de progresso (TTL default **3s**)
-- Rate limit na borda: **Cloud Armor** regional + `GCPBackendPolicy` no Service `bff`; **não** há rate limit no compose local
+- Rate limit na borda: **Cloud Armor** global + `GCPBackendPolicy` no Service `bff` (exigido pelo Gateway `gke-l7-global-external-managed`); **não** há rate limit no compose local
 - **Sem** Cloud SQL; **sem** Pub/Sub; **sem** buckets de mídia
 - Smoke GCP via [`e2e`](https://github.com/fiap-x-vcosta/e2e) (`demo-up` / `demo-down`)
 - Collection Requestly: [`docs/requestly/bff.requestly.json`](docs/requestly/bff.requestly.json) (var `bffBaseUrl` no env compartilhado do `e2e`)
@@ -53,7 +53,7 @@ State: `gs://fiap-x-vcosta-tfstate/bff-service`. Rede/PSA via remote state do [`
 | Recurso | Papel |
 |---------|--------|
 | Memorystore Redis BASIC `bff-redis` | Cache-aside progresso |
-| Cloud Armor regional `bff-armor` | Rate limit na borda |
+| Cloud Armor global `bff-armor` | Rate limit na borda (LB global do Gateway) |
 | Secret Manager `bff-service-app-config` | Downstream BaseUrls + Redis host:port |
 
 Apply/destroy **manuais** (`workflow_dispatch`). Sem Cloud SQL.

@@ -1,11 +1,9 @@
-resource "google_compute_region_security_policy" "bff" {
+resource "google_compute_security_policy" "bff" {
   name        = var.armor_policy_name
   project     = var.project_id
-  region      = var.region
-  type        = "CLOUD_ARMOR"
-  description = "Rate limit do path público /bff (Gateway of GKE)."
+  description = "Rate limit do path público /bff (Gateway of GKE global)."
 
-  rules {
+  rule {
     action      = "throttle"
     priority    = 1000
     description = "Auth, JWKS e POST upload — 5 req / 60 s por IP"
@@ -25,7 +23,7 @@ resource "google_compute_region_security_policy" "bff" {
     }
   }
 
-  rules {
+  rule {
     action      = "throttle"
     priority    = 2000
     description = "Demais rotas /bff — 60 req / 60 s por IP"
@@ -45,7 +43,7 @@ resource "google_compute_region_security_policy" "bff" {
     }
   }
 
-  rules {
+  rule {
     action      = "allow"
     priority    = 2147483647
     description = "default"

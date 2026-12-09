@@ -14,8 +14,8 @@ output "redis_connection_string" {
 }
 
 output "armor_policy_name" {
-  description = "Nome da security policy regional (GCPBackendPolicy.spec.default.securityPolicy)."
-  value       = google_compute_region_security_policy.bff.name
+  description = "Nome da security policy global (GCPBackendPolicy.spec.default.securityPolicy)."
+  value       = google_compute_security_policy.bff.name
 }
 
 output "app_config_secret_id" {
