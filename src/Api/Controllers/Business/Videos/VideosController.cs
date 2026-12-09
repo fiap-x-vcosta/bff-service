@@ -42,7 +42,7 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(
-            new ListarVideosQuery(limit, cursor, GetBearerToken()),
+            new ListarVideosQuery(limit, cursor, GetBearerToken(), GetUserId()),
             cancellationToken);
         return Ok(result);
     }
@@ -50,7 +50,9 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
     [HttpGet("{videoId:guid}/progresso")]
     public async Task<IActionResult> Progresso(Guid videoId, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ObterProgressoQuery(videoId), cancellationToken);
+        var result = await mediator.Send(
+            new ObterProgressoQuery(videoId, GetUserId()),
+            cancellationToken);
         return Ok(result);
     }
 

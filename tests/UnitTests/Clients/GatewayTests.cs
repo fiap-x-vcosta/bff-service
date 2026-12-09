@@ -189,7 +189,7 @@ public sealed class GatewayTests
             .Build();
         var sut = new ProcessamentoGateway(http, config);
 
-        var progresso = await sut.ObterProgressoAsync(videoId, CancellationToken.None);
+        var progresso = await sut.ObterProgressoAsync(videoId, userId, CancellationToken.None);
         var zipDto = await sut.ObterZipAsync(videoId, userId, CancellationToken.None);
 
         Assert.Equal(4, progresso!.UltimoFrameProcessado);
@@ -206,7 +206,7 @@ public sealed class GatewayTests
         using var http = CreateClient(handler, "http://proc/");
         var sut = new ProcessamentoGateway(http, new ConfigurationBuilder().Build());
 
-        var result = await sut.ObterProgressoAsync(Guid.NewGuid(), CancellationToken.None);
+        var result = await sut.ObterProgressoAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
 
         Assert.Null(result);
     }
@@ -234,7 +234,7 @@ public sealed class GatewayTests
         var sut = new ProcessamentoGateway(http, new ConfigurationBuilder().Build());
 
         await Assert.ThrowsAsync<HttpRequestException>(() =>
-            sut.ObterProgressoAsync(Guid.NewGuid(), CancellationToken.None));
+            sut.ObterProgressoAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
     }
 
     [Fact]

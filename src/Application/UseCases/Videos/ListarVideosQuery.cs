@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Application.UseCases.Videos;
 
-public sealed record ListarVideosQuery(int Limit, string? Cursor, string BearerToken)
+public sealed record ListarVideosQuery(int Limit, string? Cursor, string BearerToken, Guid UserId)
     : IRequest<VideoListDto>;
 
 public sealed class ListarVideosQueryHandler(
@@ -24,7 +24,7 @@ public sealed class ListarVideosQueryHandler(
             ProgressoDto? progresso = null;
             if (string.Equals(item.Status, StatusProcessando, StringComparison.Ordinal))
             {
-                progresso = await progressoReader.GetAsync(item.VideoId, cancellationToken);
+                progresso = await progressoReader.GetAsync(request.UserId, item.VideoId, cancellationToken);
             }
 
             var thumbs = item.Thumbs
