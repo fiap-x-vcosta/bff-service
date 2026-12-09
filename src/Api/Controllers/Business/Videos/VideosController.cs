@@ -16,7 +16,6 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
     private static readonly string[] ArquivoObrigatorioErrors = ["Arquivo obrigatório."];
 
     [HttpPost]
-    [RequestSizeLimit(210_000_000)]
     public async Task<IActionResult> Upload(IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
