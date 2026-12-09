@@ -12,6 +12,10 @@ public static class ServiceCollectionExtensions
     {
         services.AddInfrastructure(configuration);
 
+        services.AddMediatR(cfg =>
+            cfg.RegisterServicesFromAssembly(
+                typeof(Application.UseCases.Auth.ProxyRegistroCommand).Assembly));
+
         services.AddBuildingBlocksJwtAuthentication(configuration);
 
         services.AddBuildingBlocksProblemDetails(options =>

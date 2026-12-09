@@ -1,30 +1,299 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Domain.Exceptions;
 using Infrastructure.Clients;
+using Microsoft.Extensions.Configuration;
 
 namespace UnitTests.Clients;
 
 public sealed class GatewayTests
 {
     [Fact]
-    public void AutenticacaoGateway_ExposesHttpClient()
+    public async Task AutenticacaoGateway_PostsAndGets()
     {
-        using var http = new HttpClient();
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json")
+            });
+        using var http = CreateClient(handler, "http://auth/");
         var sut = new AutenticacaoGateway(http);
-        Assert.Same(http, sut.Http);
+
+        var registro = await sut.RegistrarAsync("{}", CancellationToken.None);
+        var login = await sut.LoginAsync("{}", CancellationToken.None);
+        var jwks = await sut.GetJwksAsync(CancellationToken.None);
+
+        Assert.Equal(200, registro.StatusCode);
+        Assert.Equal(200, login.StatusCode);
+        Assert.Equal(200, jwks.StatusCode);
+        Assert.Contains(handler.Paths, p => p.Contains("registro", StringComparison.Ordinal));
+        Assert.Contains(handler.Paths, p => p.Contains("login", StringComparison.Ordinal));
+        Assert.Contains(handler.Paths, p => p.Contains("jwks", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void UploadGateway_ExposesHttpClient()
+    public async Task UploadGateway_Listar_ParsesAndMaps()
     {
-        using var http = new HttpClient();
+        var videoId = Guid.NewGuid();
+        var criadoEm = DateTime.UtcNow;
+        var payload = JsonSerializer.Serialize(new
+        {
+            items = new[]
+            {
+                new
+                {
+                    videoId,
+                    status = "Processando",
+                    motivo = (string?)null,
+                    criadoEm,
+                    durationSeconds = 1.5,
+                    width = 10,
+                    height = 20,
+                    sizeBytes = 30L,
+                    thumbs = new[] { $"/upload/videos/{videoId:D}/thumbs/0" }
+                }
+            },
+            nextCursor = "c1"
+        });
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload, Encoding.UTF8, "application/json")
+            });
+        using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
-        Assert.Same(http, sut.Http);
+
+        var page = await sut.ListarAsync(20, "cur", "Bearer tok", CancellationToken.None);
+
+        Assert.Single(page.Items);
+        Assert.Equal(videoId, page.Items[0].VideoId);
+        Assert.Null(page.Items[0].Motivo);
+        Assert.Equal(1.5, page.Items[0].DurationSeconds);
+        Assert.Equal(10, page.Items[0].Width);
+        Assert.Equal(20, page.Items[0].Height);
+        Assert.Equal(30L, page.Items[0].SizeBytes);
+        Assert.Equal("c1", page.NextCursor);
+        Assert.Contains("cursor=cur", handler.Paths[0], StringComparison.Ordinal);
     }
 
     [Fact]
-    public void ProcessamentoGateway_ExposesHttpClient()
+    public async Task UploadGateway_Listar_OnError_Throws()
     {
-        using var http = new HttpClient();
-        var sut = new ProcessamentoGateway(http);
-        Assert.Same(http, sut.Http);
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.BadGateway)
+            {
+                Content = new StringContent("err")
+            });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            sut.ListarAsync(10, null, "t", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task UploadGateway_Listar_InvalidPayload_Throws()
+    {
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json")
+            });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            sut.ListarAsync(10, null, "t", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task UploadGateway_Listar_WithMotivoAndNullMetrics()
+    {
+        var videoId = Guid.NewGuid();
+        var payload = $$"""
+            {"items":[{"videoId":"{{videoId:D}}","status":"Falha","motivo":"x","criadoEm":"2026-01-01T00:00:00Z","durationSeconds":null,"width":null,"height":null,"sizeBytes":null,"thumbs":[1,"/t"]}],"nextCursor":null}
+            """;
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload, Encoding.UTF8, "application/json")
+            });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+
+        var page = await sut.ListarAsync(5, null, "t", CancellationToken.None);
+
+        Assert.Equal("x", page.Items[0].Motivo);
+        Assert.Null(page.Items[0].DurationSeconds);
+        Assert.Null(page.Items[0].Width);
+        Assert.Null(page.Items[0].Height);
+        Assert.Null(page.Items[0].SizeBytes);
+        Assert.Single(page.Items[0].Thumbs);
+        Assert.Null(page.NextCursor);
+    }
+
+    [Fact]
+    public async Task UploadGateway_UploadThumbCancel_Proxy()
+    {
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.Accepted)
+            {
+                Content = new ByteArrayContent([1, 2])
+            });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+        await using var stream = new MemoryStream([9]);
+
+        var upload = await sut.UploadAsync(stream, "a.mp4", "video/mp4", "Bearer x", CancellationToken.None);
+        var thumb = await sut.GetThumbAsync(Guid.NewGuid(), 0, "Bearer x", CancellationToken.None);
+        var cancel = await sut.CancelarAsync(Guid.NewGuid(), "Bearer x", CancellationToken.None);
+
+        Assert.Equal(202, upload.StatusCode);
+        Assert.Equal(202, thumb.StatusCode);
+        Assert.Equal(202, cancel.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProcessamentoGateway_ProgressoAndZip()
+    {
+        var videoId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var handler = new StubHandler((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath.Contains("progresso", StringComparison.Ordinal))
+            {
+                var body = JsonSerializer.Serialize(new
+                {
+                    videoId,
+                    status = "Processando",
+                    ultimoFrameProcessado = 4,
+                    totalFrames = 10,
+                    progressoPercentual = 40.0
+                });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(body, Encoding.UTF8, "application/json")
+                };
+            }
+
+            var zip = JsonSerializer.Serialize(new { videoId, signedUrl = "https://z" });
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(zip, Encoding.UTF8, "application/json")
+            };
+        });
+        using var http = CreateClient(handler, "http://proc/");
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ServiceAuth:Key"] = "k" })
+            .Build();
+        var sut = new ProcessamentoGateway(http, config);
+
+        var progresso = await sut.ObterProgressoAsync(videoId, CancellationToken.None);
+        var zipDto = await sut.ObterZipAsync(videoId, userId, CancellationToken.None);
+
+        Assert.Equal(4, progresso!.UltimoFrameProcessado);
+        Assert.Equal(videoId, zipDto.VideoId);
+        Assert.Equal("https://z", zipDto.SignedUrl);
+        Assert.Equal(2, handler.ServiceKeys.Count);
+        Assert.All(handler.ServiceKeys, k => Assert.Equal("k", k));
+    }
+
+    [Fact]
+    public async Task ProcessamentoGateway_ProgressoNotFound_ReturnsNull()
+    {
+        var handler = new StubHandler((_, _) => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var http = CreateClient(handler, "http://proc/");
+        var sut = new ProcessamentoGateway(http, new ConfigurationBuilder().Build());
+
+        var result = await sut.ObterProgressoAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task ProcessamentoGateway_ZipNotFound_Throws()
+    {
+        var handler = new StubHandler((_, _) => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var http = CreateClient(handler, "http://proc/");
+        var sut = new ProcessamentoGateway(http, new ConfigurationBuilder().Build());
+
+        await Assert.ThrowsAsync<DomainNotFoundException>(() =>
+            sut.ObterZipAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ProcessamentoGateway_ProgressoError_Throws()
+    {
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.BadGateway)
+            {
+                Content = new StringContent("boom")
+            });
+        using var http = CreateClient(handler, "http://proc/");
+        var sut = new ProcessamentoGateway(http, new ConfigurationBuilder().Build());
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            sut.ObterProgressoAsync(Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ProcessamentoGateway_ZipError_ThrowsBusiness()
+    {
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.BadGateway)
+            {
+                Content = new StringContent("boom")
+            });
+        using var http = CreateClient(handler, "http://proc/");
+        var sut = new ProcessamentoGateway(http, new ConfigurationBuilder().Build());
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            sut.ObterZipAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task UploadGateway_Upload_DefaultFileNameWhenEmpty()
+    {
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.Accepted)
+            {
+                Content = new ByteArrayContent([])
+            });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+        await using var stream = new MemoryStream([1]);
+
+        var result = await sut.UploadAsync(stream, " ", "", "tok", CancellationToken.None);
+
+        Assert.Equal(202, result.StatusCode);
+    }
+
+    private static HttpClient CreateClient(HttpMessageHandler handler, string baseAddress)
+    {
+        var http = new HttpClient(handler);
+        http.BaseAddress = new Uri(baseAddress);
+        return http;
+    }
+
+    private sealed class StubHandler(
+        Func<HttpRequestMessage, CancellationToken, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        public List<string> Paths { get; } = [];
+
+        public List<string> ServiceKeys { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Paths.Add(request.RequestUri?.PathAndQuery ?? string.Empty);
+            if (request.Headers.TryGetValues("X-Service-Key", out var values))
+            {
+                ServiceKeys.AddRange(values);
+            }
+
+            return Task.FromResult(respond(request, cancellationToken));
+        }
     }
 }

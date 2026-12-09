@@ -15,16 +15,16 @@ BFF do sistema FIAP X (`bff`). Org [`fiap-x-vcosta`](https://github.com/fiap-x-v
 | Peça | Papel |
 |------|--------|
 | `src/Domain` | Exceptions de domínio (sem SQL) |
-| `src/Application` | Options, ports (gateways/cache), chaves de cache |
-| `src/Infrastructure` | Redis/`IDistributedCache`, HttpClients tipados |
-| `src/Api` | `UsePathBase("/bff")`, JWT/JWKS, Problem Details, health, Swagger |
+| `src/Application` | Options, ports, ProgressoReader, MediatR (auth proxy + videos) |
+| `src/Infrastructure` | Redis/`IDistributedCache`, gateways HTTP tipados |
+| `src/Api` | Controllers `Business/` (`auth`, `videos`), PathBase `/bff`, JWT, Problem Details |
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch) |
-| `tests/IntegrationTests` | HTTP health sob `/bff` |
+| `tests/IntegrationTests` | HTTP health + 401 JWT sob `/bff` |
 | `terraform/` | Memorystore + Cloud Armor + SM (Parte 3) |
 | `k8s/` | Service `bff` + HTTPRoute `/bff` + GCPBackendPolicy (Parte 3) |
 | `Dockerfile` | BuildKit + secret `nuget_token` |
 | `docker-compose.yml` | Redis + API (profile `app`, porta 8084) |
-| `docs/requestly/` | Collection **sem** `environments` (Parte 2+) |
+| `docs/requestly/` | Collection **sem** `environments` |
 | `.github/workflows/` | `ci-dotnet`; `ci-terraform` / `deploy` / `tf-*` na Parte 3 |
 | `nuget.config` | `building-blocks` → GitHub Packages (`%NUGET_AUTH_TOKEN%`) |
 
