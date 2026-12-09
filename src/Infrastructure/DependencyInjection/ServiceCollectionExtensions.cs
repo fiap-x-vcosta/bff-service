@@ -1,6 +1,8 @@
 using Application.Abstractions.Caching;
 using Application.Abstractions.Clients;
+using Application.Abstractions.Progresso;
 using Application.Options;
+using Application.Services;
 using Infrastructure.Caching;
 using Infrastructure.Clients;
 using Microsoft.Extensions.Configuration;
@@ -39,6 +41,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddSingleton<IProgressCache, DistributedProgressCache>();
+        services.AddScoped<IProgressoReader, ProgressoReader>();
 
         AddGatewayHttpClient<IAutenticacaoGateway, AutenticacaoGateway>(
             services,

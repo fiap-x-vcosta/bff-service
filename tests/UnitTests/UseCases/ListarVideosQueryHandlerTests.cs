@@ -1,0 +1,92 @@
+using Application.Abstractions.Clients;
+using Application.Abstractions.Progresso;
+using Application.Models;
+using Application.UseCases.Videos;
+using Moq;
+
+namespace UnitTests.UseCases;
+
+public sealed class ListarVideosQueryHandlerTests
+{
+    [Fact]
+    public async Task Handle_EnrichesProcessando_AndRewritesThumbs()
+    {
+        var videoId = Guid.NewGuid();
+        var upload = new Mock<IUploadGateway>();
+        upload.Setup(u => u.ListarAsync(20, null, "Bearer t", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new VideoListDto(
+                [
+                    new VideoListItemDto(
+                        videoId,
+                        "Processando",
+                        null,
+                        DateTime.UtcNow,
+                        1,
+                        2,
+                        3,
+                        4,
+                        [$"/upload/videos/{videoId:D}/thumbs/0"],
+                        null)
+                ],
+                null));
+
+        var progresso = new ProgressoDto(videoId, "Processando", 2, 10, 20);
+        var reader = new Mock<IProgressoReader>();
+        reader.Setup(r => r.GetAsync(videoId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(progresso);
+
+        var sut = new ListarVideosQueryHandler(upload.Object, reader.Object);
+
+        var result = await sut.Handle(new ListarVideosQuery(20, null, "Bearer t"), CancellationToken.None);
+
+        Assert.Single(result.Items);
+        Assert.Equal(progresso, result.Items[0].Progresso);
+        Assert.Equal($"/bff/videos/{videoId:D}/thumbs/0", result.Items[0].Thumbs[0]);
+        Assert.Null(result.Items[0].Motivo);
+        Assert.Equal(1, result.Items[0].DurationSeconds);
+        Assert.Equal(2, result.Items[0].Width);
+        Assert.Equal(3, result.Items[0].Height);
+        Assert.Equal(4, result.Items[0].SizeBytes);
+        Assert.True(result.Items[0].CriadoEm <= DateTime.UtcNow);
+    }
+
+    [Fact]
+    public async Task Handle_PartialFailure_KeepsProgressoNull()
+    {
+        var videoId = Guid.NewGuid();
+        var upload = new Mock<IUploadGateway>();
+        upload.Setup(u => u.ListarAsync(It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new VideoListDto(
+                [
+                    new VideoListItemDto(
+                        videoId,
+                        "Processando",
+                        null,
+                        DateTime.UtcNow,
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        null)
+                ],
+                "next"));
+
+        var reader = new Mock<IProgressoReader>();
+        reader.Setup(r => r.GetAsync(videoId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ProgressoDto?)null);
+
+        var sut = new ListarVideosQueryHandler(upload.Object, reader.Object);
+
+        var result = await sut.Handle(new ListarVideosQuery(10, null, "t"), CancellationToken.None);
+
+        Assert.Null(result.Items[0].Progresso);
+        Assert.Equal("next", result.NextCursor);
+    }
+
+    [Fact]
+    public void RewriteThumbPath_LeavesNonUploadPaths()
+    {
+        Assert.Equal("/other", ListarVideosQueryHandler.RewriteThumbPath("/other"));
+    }
+}

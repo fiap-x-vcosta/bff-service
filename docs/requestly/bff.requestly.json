@@ -1,0 +1,398 @@
+{
+  "meta": {
+    "version": "1.1.0",
+    "exportedAt": "2026-12-09T00:00:00.000Z",
+    "exportedUsing": "Requestly API Client"
+  },
+  "records": [
+    {
+      "id": "b1200001-0000-4000-8000-000000000001",
+      "name": "bff-service",
+      "type": "collection",
+      "parentId": null,
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0",
+      "description": "BFF público PathBase /bff. Environments: e2e/docs/requestly/environments/fiap-x.requestly.json (bffBaseUrl, token, videoId)."
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000010",
+      "name": "01-health",
+      "type": "collection",
+      "parentId": "b1200001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0",
+      "description": "Health check (sem auth)."
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000011",
+      "name": "health",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000010",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/health",
+          "method": "GET",
+          "headers": [],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000020",
+      "name": "02-auth",
+      "type": "collection",
+      "parentId": "b1200001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a1",
+      "description": "Proxy de autenticação (sem JWT)."
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000021",
+      "name": "POST registro",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000020",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/auth/registro",
+          "method": "POST",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Content-Type",
+              "value": "application/json",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "json",
+            "json": "{\n  \"email\": \"user@example.com\",\n  \"senha\": \"SenhaForte1!\"\n}"
+          },
+          "contentType": "json"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000022",
+      "name": "POST login",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000020",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/auth/login",
+          "method": "POST",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Content-Type",
+              "value": "application/json",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "json",
+            "json": "{\n  \"email\": \"user@example.com\",\n  \"senha\": \"SenhaForte1!\"\n}"
+          },
+          "contentType": "json"
+        },
+        "auth": {
+          "type": "inherit"
+        },
+        "scripts": {
+          "postResponse": "var j = rq.response.json(); if (j && j.token) { rq.environment.set(\"token\", j.token); }"
+        }
+      },
+      "rank": "a1"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000023",
+      "name": "GET jwks",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000020",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/.well-known/jwks.json",
+          "method": "GET",
+          "headers": [],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a2"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000030",
+      "name": "03-videos",
+      "type": "collection",
+      "parentId": "b1200001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a2",
+      "description": "Rotas JWT. Cole o token no environment (variável token)."
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000031",
+      "name": "POST upload",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/videos",
+          "method": "POST",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "form",
+            "form": [
+              {
+                "id": 1,
+                "key": "file",
+                "value": "",
+                "isEnabled": true,
+                "type": "file"
+              }
+            ]
+          },
+          "contentType": "form"
+        },
+        "auth": {
+          "type": "inherit"
+        },
+        "scripts": {
+          "postResponse": "var j = rq.response.json(); if (j && j.videoId) { rq.environment.set(\"videoId\", j.videoId); }"
+        }
+      },
+      "rank": "a0"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000032",
+      "name": "GET list",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/videos?limit=20",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a1"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000033",
+      "name": "GET progresso",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/videos/{{videoId}}/progresso",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a2"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000034",
+      "name": "GET download",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/videos/{{videoId}}/download",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a3"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000035",
+      "name": "GET thumb 0",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/videos/{{videoId}}/thumbs/0",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a4"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000036",
+      "name": "POST cancel",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/videos/{{videoId}}/cancelamento",
+          "method": "POST",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a5"
+    }
+  ],
+  "environments": [],
+  "packages": []
+}

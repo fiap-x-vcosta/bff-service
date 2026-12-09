@@ -6,11 +6,12 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) (RNF04, [ADR 0
 
 ## Escopo
 
-- Agrega `autenticacao`, `upload` e `processamento-api` via HTTP interno (gateways tipados; endpoints de produto na §12 Parte 2)
+- Agrega `autenticacao`, `upload` e `processamento-api` via HTTP interno (gateways tipados)
 - Redis próprio (compose / Memorystore na Parte 3) — cache-aside de progresso (TTL default **3s**)
 - Rate limit na borda: **Cloud Armor** no Terraform deste serviço (Parte 3); **não** há rate limit no compose local
 - **Sem** Cloud SQL; **sem** Pub/Sub; **sem** buckets de mídia
 - Smoke GCP via [`e2e`](https://github.com/fiap-x-vcosta/e2e) (`demo-up` / `demo-down`)
+- Collection Requestly: [`docs/requestly/bff.requestly.json`](docs/requestly/bff.requestly.json) (var `bffBaseUrl` no env compartilhado do `e2e`)
 
 ## PathBase e contrato HTTP
 
@@ -19,21 +20,22 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | Método | Path público | Notas |
 |--------|--------------|--------|
 | GET | `/bff/health` | Liveness |
-| POST | `/bff/auth/registro` | Parte 2 — proxy |
-| POST | `/bff/auth/login` | Parte 2 — proxy |
-| GET | `/bff/.well-known/jwks.json` | Parte 2 — proxy |
-| POST | `/bff/videos` | Parte 2 — upload |
-| GET | `/bff/videos` | Parte 2 — lista + progresso |
-| GET | `/bff/videos/{id}/progresso` | Parte 2 |
-| GET | `/bff/videos/{id}/download` | Parte 2 |
-| GET | `/bff/videos/{id}/thumbs/{index}` | Parte 2 |
-| POST | `/bff/videos/{id}/cancelamento` | Parte 2 |
+| POST | `/bff/auth/registro` | Proxy → `autenticacao` |
+| POST | `/bff/auth/login` | Proxy → `autenticacao` |
+| GET | `/bff/.well-known/jwks.json` | Proxy → `autenticacao` |
+| POST | `/bff/videos` | Proxy upload (JWT) |
+| GET | `/bff/videos` | Lista `upload` + progresso cache-aside |
+| GET | `/bff/videos/{id}/progresso` | Progresso via Redis/`processamento-api` |
+| GET | `/bff/videos/{id}/download` | URL assinada do zip |
+| GET | `/bff/videos/{id}/thumbs/{index}` | Proxy thumb |
+| POST | `/bff/videos/{id}/cancelamento` | Proxy cancelamento |
 
 ### Timeouts e falha parcial (vigente)
 
 - Timeout HTTP default de progresso/`processamento`: **3s** (`Downstream:Processamento:TimeoutSeconds`).
 - Upload pode usar timeout maior (default **30s**).
-- Na listagem (Parte 2), se Redis/`processamento-api` falhar para um item `processando`, o item segue na página com **`progresso: null`** (HTTP 200 da lista).
+- Na listagem, se Redis/`processamento-api` falhar para um item `processando`, o item segue na página com **`progresso: null`** (HTTP 200 da lista).
+- Thumbs na lista são reescritas de `/upload/videos/...` para `/bff/videos/...`.
 
 ### Rate limit (GCP)
 
