@@ -24,7 +24,7 @@ variable "redis_memory_size_gb" {
 
 variable "armor_policy_name" {
   type        = string
-  description = "Nome da Cloud Armor regional security policy (GCPBackendPolicy)."
+  description = "Nome da Cloud Armor global security policy (GCPBackendPolicy + Gateway of GKE)."
   default     = "bff-armor"
 }
 
