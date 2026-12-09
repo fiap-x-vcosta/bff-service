@@ -21,7 +21,7 @@ BFF do sistema FIAP X (`bff`). Org [`fiap-x-vcosta`](https://github.com/fiap-x-v
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch) |
 | `tests/IntegrationTests` | HTTP health + 401 JWT sob `/bff` |
 | `terraform/` | Memorystore BASIC + Cloud Armor `bff-armor` + SM `bff-service-app-config` |
-| `k8s/` | Deployment/Service/`HTTPRoute`/`GCPBackendPolicy` `bff`; KSA `bff-service` |
+| `k8s/` | Deployment/Service/`HTTPRoute`/`GCPBackendPolicy`/`HealthCheckPolicy` `bff`; KSA `bff-service` |
 | `Dockerfile` | BuildKit + secret `nuget_token` |
 | `docker-compose.yml` | Redis + API (profile `app`, porta 8084) |
 | `docs/requestly/` | Collection **sem** `environments` |

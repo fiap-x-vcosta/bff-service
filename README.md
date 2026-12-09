@@ -62,7 +62,7 @@ Apply/destroy **manuais** (`workflow_dispatch`). Sem Cloud SQL.
 
 | Objeto | Nome |
 |--------|------|
-| Deployment / Service / HTTPRoute / HPA / GCPBackendPolicy | `bff` |
+| Deployment / Service / HTTPRoute / HPA / GCPBackendPolicy / HealthCheckPolicy | `bff` |
 | ServiceAccount (WI → GSA) | `bff-service` |
 | ConfigMap / Secret | `bff` |
 | Path público | `/bff` → Service `bff:80` |
