@@ -21,3 +21,8 @@ jobs:
       enable_github_packages: true
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  terraform:
+    uses: fiap-x-vcosta/actions/.github/workflows/ci-terraform.yml@main
+    with:
+      run_plan: true
