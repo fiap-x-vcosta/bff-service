@@ -44,6 +44,7 @@ public sealed class GatewayTests
                 new
                 {
                     videoId,
+                    nomeOriginal = "demo.mp4",
                     status = "Processando",
                     motivo = (string?)null,
                     criadoEm,
@@ -68,6 +69,7 @@ public sealed class GatewayTests
 
         Assert.Single(page.Items);
         Assert.Equal(videoId, page.Items[0].VideoId);
+        Assert.Equal("demo.mp4", page.Items[0].NomeOriginal);
         Assert.Null(page.Items[0].Motivo);
         Assert.Equal(1.5, page.Items[0].DurationSeconds);
         Assert.Equal(10, page.Items[0].Width);

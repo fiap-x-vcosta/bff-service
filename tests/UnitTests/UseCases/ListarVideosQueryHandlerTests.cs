@@ -18,6 +18,7 @@ public sealed class ListarVideosQueryHandlerTests
                 [
                     new VideoListItemDto(
                         videoId,
+                        "demo.mp4",
                         "Processando",
                         null,
                         DateTime.UtcNow,
@@ -43,6 +44,7 @@ public sealed class ListarVideosQueryHandlerTests
             CancellationToken.None);
 
         Assert.Single(result.Items);
+        Assert.Equal("demo.mp4", result.Items[0].NomeOriginal);
         Assert.Equal(progresso, result.Items[0].Progresso);
         Assert.Equal($"/bff/videos/{videoId:D}/thumbs/0", result.Items[0].Thumbs[0]);
         Assert.Null(result.Items[0].Motivo);
@@ -63,6 +65,7 @@ public sealed class ListarVideosQueryHandlerTests
                 [
                     new VideoListItemDto(
                         videoId,
+                        null,
                         "Processando",
                         null,
                         DateTime.UtcNow,
