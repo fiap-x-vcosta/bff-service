@@ -27,7 +27,7 @@ public sealed class VideosControllerTests
         mediator.Setup(m => m.Send(It.IsAny<UploadVideoCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ProxyResult(202, "application/json", "{}"u8.ToArray()));
         var sut = CreateSut(mediator.Object, withBearer: true);
-        var file = new FormFile(new MemoryStream([1, 2, 3]), 0, 3, "file", "a.mp4")
+        var file = new FormFile(new MemoryStream([1, 2, 3]), 0, 3, "arquivo", "a.mp4")
         {
             Headers = new HeaderDictionary(),
             ContentType = "video/mp4"

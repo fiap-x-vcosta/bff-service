@@ -22,7 +22,7 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
             streamContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
         }
 
-        content.Add(streamContent, "file", string.IsNullOrWhiteSpace(fileName) ? "video.bin" : fileName);
+        content.Add(streamContent, "arquivo", string.IsNullOrWhiteSpace(fileName) ? "video.bin" : fileName);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "upload/videos");
         request.Content = content;
@@ -74,6 +74,9 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
 
             items.Add(new VideoListItemDto(
                 el.GetProperty("videoId").GetGuid(),
+                el.TryGetProperty("nomeOriginal", out var nomeOriginal) && nomeOriginal.ValueKind == JsonValueKind.String
+                    ? nomeOriginal.GetString()
+                    : null,
                 el.GetProperty("status").GetString() ?? string.Empty,
                 el.TryGetProperty("motivo", out var motivo) && motivo.ValueKind != JsonValueKind.Null
                     ? motivo.GetString()

@@ -18,6 +18,7 @@ public sealed class ListarVideosQueryHandlerTests
                 [
                     new VideoListItemDto(
                         videoId,
+                        null,
                         "Processando",
                         null,
                         DateTime.UtcNow,
@@ -63,6 +64,7 @@ public sealed class ListarVideosQueryHandlerTests
                 [
                     new VideoListItemDto(
                         videoId,
+                        null,
                         "Processando",
                         null,
                         DateTime.UtcNow,

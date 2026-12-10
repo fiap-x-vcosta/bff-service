@@ -102,6 +102,9 @@
         },
         "auth": {
           "type": "inherit"
+        },
+        "scripts": {
+          "postResponse": "var j = rq.response.json(); if (j && j.token) { rq.environment.set(\"token\", j.token); try { var p = j.token.split(\".\")[1]; var pad = p + \"=\".repeat((4 - (p.length % 4)) % 4); var json = JSON.parse(atob(pad.replace(/-/g, \"+\").replace(/_/g, \"/\"))); if (json.sub) { rq.environment.set(\"userId\", json.sub); } } catch (e) {} }"
         }
       },
       "rank": "a0"
@@ -138,7 +141,7 @@
           "type": "inherit"
         },
         "scripts": {
-          "postResponse": "var j = rq.response.json(); if (j && j.token) { rq.environment.set(\"token\", j.token); }"
+          "postResponse": "var j = rq.response.json(); if (j && j.token) { rq.environment.set(\"token\", j.token); try { var p = j.token.split(\".\")[1]; var pad = p + \"=\".repeat((4 - (p.length % 4)) % 4); var json = JSON.parse(atob(pad.replace(/-/g, \"+\").replace(/_/g, \"/\"))); if (json.sub) { rq.environment.set(\"userId\", json.sub); } } catch (e) {} }"
         }
       },
       "rank": "a1"
@@ -209,7 +212,7 @@
             "form": [
               {
                 "id": 1,
-                "key": "file",
+                "key": "arquivo",
                 "value": "",
                 "isEnabled": true,
                 "type": "file"

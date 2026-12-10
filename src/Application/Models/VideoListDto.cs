@@ -6,6 +6,7 @@ public sealed record VideoListDto(
 
 public sealed record VideoListItemDto(
     Guid VideoId,
+    string? NomeOriginal,
     string Status,
     string? Motivo,
     DateTime CriadoEm,
