@@ -212,7 +212,7 @@ public sealed class ProgressoReaderTests
 
         public List<LogEntry> Entries { get; } = [];
 
-        public IDisposable? BeginScope<TState>(TState state)
+        public IDisposable BeginScope<TState>(TState state)
             where TState : notnull
         {
             _scope = (state as IEnumerable<KeyValuePair<string, object>>)?
