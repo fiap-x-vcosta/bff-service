@@ -1,4 +1,5 @@
 using Api.Extensions;
+using Application.Observability;
 using BuildingBlocks.Http.Logging;
 using Serilog;
 using Serilog.Formatting.Compact;
@@ -30,7 +31,8 @@ try
 }
 catch (Exception ex) when (ex is not HostAbortedException)
 {
-    Log.Fatal(ex, "Aplicação encerrada inesperadamente");
+    Log.ForContext(LogPropertyNames.EventName, BffEventNames.HostFatal)
+        .Fatal(ex, "Aplicação encerrada inesperadamente");
     throw;
 }
 finally

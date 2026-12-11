@@ -3,6 +3,7 @@ using Application.Abstractions.Caching;
 using Application.Abstractions.Clients;
 using Application.Abstractions.Progresso;
 using Application.Models;
+using Application.Observability;
 using Application.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -28,7 +29,10 @@ public sealed class ProgressoReader(
             }
             catch (JsonException ex)
             {
-                logger.LogWarning(ex, "Cache de progresso inválido para {VideoId}", videoId);
+                using (BeginScope(videoId, BffEventNames.ProgressoCacheInvalido))
+                {
+                    logger.LogWarning(ex, "Cache de progresso inválido; consultando o processamento");
+                }
             }
         }
 
@@ -51,8 +55,19 @@ public sealed class ProgressoReader(
                 throw;
             }
 
-            logger.LogWarning(ex, "Falha ao obter progresso de {VideoId}; retornando null", videoId);
+            using (BeginScope(videoId, BffEventNames.ProgressoUpstreamFalhou))
+            {
+                logger.LogWarning(ex, "Falha ao obter progresso no processamento; retornando sem progresso");
+            }
+
             return null;
         }
     }
+
+    private IDisposable? BeginScope(Guid videoId, string eventName) =>
+        logger.BeginScope(new Dictionary<string, object>
+        {
+            ["videoId"] = videoId,
+            ["eventName"] = eventName
+        });
 }
