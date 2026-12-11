@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
     public static void AddApiServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddInfrastructure(configuration);
+        services.AddFrontCors(configuration);
 
         services.AddMediatR(cfg =>
             cfg.RegisterServicesFromAssembly(
