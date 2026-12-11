@@ -11,7 +11,7 @@ public sealed class CorsTests(CustomWebApplicationFactory factory)
     {
         var client = factory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Options, "/bff/health");
-        request.Headers.TryAddWithoutValidation("Origin", "http://localhost:5173");
+        request.Headers.TryAddWithoutValidation("Origin", "https://www.vcosta-fiap.online");
         request.Headers.TryAddWithoutValidation("Access-Control-Request-Method", "GET");
         request.Headers.TryAddWithoutValidation("Access-Control-Request-Headers", "authorization,content-type");
 
@@ -19,7 +19,20 @@ public sealed class CorsTests(CustomWebApplicationFactory factory)
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Origin", out var origins));
-        Assert.Equal("http://localhost:5173", Assert.Single(origins));
+        Assert.Equal("https://www.vcosta-fiap.online", Assert.Single(origins));
+    }
+
+    [Fact]
+    public async Task Preflight_FromLocalhost_DoesNotAllowOrigin_OutsideDevelopment()
+    {
+        var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Options, "/bff/health");
+        request.Headers.TryAddWithoutValidation("Origin", "http://localhost:5173");
+        request.Headers.TryAddWithoutValidation("Access-Control-Request-Method", "GET");
+
+        var response = await client.SendAsync(request);
+
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
     }
 
     [Fact]
