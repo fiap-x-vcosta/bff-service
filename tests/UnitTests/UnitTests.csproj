@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <ExcludeByFile>**/Program.cs,**/ServiceCollectionExtensions.cs,**/WebApplicationExtensions.cs,**/RateLimitingExtensions.cs</ExcludeByFile>
+    <ExcludeByFile>**/Program.cs,**/ServiceCollectionExtensions.cs,**/WebApplicationExtensions.cs</ExcludeByFile>
     <Include>[Domain]*,[Application]*,[Infrastructure]*,[Api]*</Include>
   </PropertyGroup>
 

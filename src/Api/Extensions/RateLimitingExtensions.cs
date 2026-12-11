@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Threading.RateLimiting;
 
 namespace Api.Extensions;
@@ -15,7 +16,8 @@ public static class RateLimitingExtensions
             options.OnRejected = static async (context, cancellationToken) =>
             {
                 context.HttpContext.Response.ContentType = "application/problem+json";
-                await context.HttpContext.Response.WriteAsJsonAsync(
+                await JsonSerializer.SerializeAsync(
+                    context.HttpContext.Response.Body,
                     new
                     {
                         type = "https://tools.ietf.org/html/rfc6585#section-4",
@@ -23,7 +25,7 @@ public static class RateLimitingExtensions
                         status = StatusCodes.Status429TooManyRequests,
                         detail = "Limite de requisições excedido. Tente novamente em instantes."
                     },
-                    cancellationToken);
+                    cancellationToken: cancellationToken);
             };
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>

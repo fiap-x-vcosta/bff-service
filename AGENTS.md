@@ -49,7 +49,7 @@ dotnet test tests/UnitTests/UnitTests.csproj -c Release \
   /p:CoverletOutputFormat=cobertura \
   /p:CoverletOutput=../../test-results/coverage/coverage \
   /p:Include=[Domain]*%2c[Application]*%2c[Infrastructure]*%2c[Api]* \
-  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs%2c**/RateLimitingExtensions.cs \
+  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs \
   /p:Threshold=80 \
   /p:ThresholdType=line%2Cbranch \
   /p:ThresholdStat=minimum
