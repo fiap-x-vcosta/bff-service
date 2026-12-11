@@ -2,6 +2,7 @@ using Application.Abstractions.Caching;
 using Application.Abstractions.Clients;
 using Application.Abstractions.Progresso;
 using Application.Options;
+using BuildingBlocks.Http.Correlation;
 using Application.Services;
 using Infrastructure.Caching;
 using Infrastructure.Clients;
@@ -78,6 +79,6 @@ public static class ServiceCollectionExtensions
 
             var timeoutSeconds = endpoint.TimeoutSeconds <= 0 ? 5 : endpoint.TimeoutSeconds;
             client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
-        });
+        }).AddCorrelationIdPropagation();
     }
 }
