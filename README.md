@@ -30,6 +30,17 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | GET | `/bff/videos/{id}/thumbs/{index}` | Proxy thumb |
 | POST | `/bff/videos/{id}/cancelamento` | Proxy cancelamento |
 
+### CORS (front)
+
+O front (`web`) vive em outro host (`www` / apex). O `bff` habilita CORS só para origens em `Cors:AllowedOrigins` (config / env `Cors__AllowedOrigins__N`):
+
+- `https://www.vcosta-fiap.online`
+- `https://vcosta-fiap.online`
+- `http://localhost:5173` (Vite)
+- `http://localhost:8087` (compose estático)
+
+Headers permitidos: `Authorization`, `Content-Type`. Métodos: `GET`, `POST`. Sem cookies (`AllowCredentials` off — JWT no header).
+
 ### Timeouts e falha parcial (vigente)
 
 - Timeout HTTP default de progresso/`processamento`: **3s** (`Downstream:Processamento:TimeoutSeconds`).

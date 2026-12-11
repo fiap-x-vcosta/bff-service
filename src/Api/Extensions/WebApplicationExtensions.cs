@@ -9,6 +9,7 @@ public static class WebApplicationExtensions
     public static void UseApiConfiguration(this WebApplication app)
     {
         app.UsePathBase(PathBase);
+        app.UseCors(CorsPolicies.Front);
         app.UseMiddleware<RequestIdMiddleware>();
         app.UseSwagger();
         app.UseSwaggerUI(options =>

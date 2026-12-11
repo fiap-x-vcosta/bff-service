@@ -11,6 +11,8 @@ data:
   Jwt__Schemes__Usuario__RequireHttpsMetadata: "false"
   Jwt__Schemes__Usuario__JwksUrl: "http://autenticacao-service.fiap-x.svc.cluster.local/autenticacao/.well-known/jwks.json"
   ProgressCache__TtlSeconds: "3"
+  Cors__AllowedOrigins__0: "https://www.vcosta-fiap.online"
+  Cors__AllowedOrigins__1: "https://vcosta-fiap.online"
   Redis__UseInMemory: "false"
   DD_ENV: "prod"
   DD_AGENT_HOST: "127.0.0.1"
