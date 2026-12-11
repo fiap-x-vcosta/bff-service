@@ -30,14 +30,8 @@ variable "armor_policy_name" {
 
 variable "strict_rate_limit_count" {
   type        = number
-  description = "Req/intervalo para auth, JWKS e POST /bff/videos."
-  default     = 5
-}
-
-variable "default_rate_limit_count" {
-  type        = number
-  description = "Req/intervalo para demais rotas /bff."
-  default     = 60
+  description = "Req/intervalo Armor para auth, JWKS e POST /bff/videos."
+  default     = 20
 }
 
 variable "rate_limit_interval_sec" {

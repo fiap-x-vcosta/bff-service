@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddInfrastructure(configuration);
         services.AddFrontCors(configuration);
+        services.AddFrontRateLimiting();
 
         services.AddMediatR(cfg =>
             cfg.RegisterServicesFromAssembly(

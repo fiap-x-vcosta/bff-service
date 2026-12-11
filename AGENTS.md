@@ -34,7 +34,7 @@ Dependências apontam para dentro. Sem comentários narrativos em C#. Apply/dest
 
 - PathBase público `/bff`; rotas de produto sem prefixo de nome de repo
 - Progresso: miss Redis → `processamento-api`; falha parcial → `progresso: null`
-- Rate limit: Cloud Armor (não middleware na API); local sem Armor
+- Rate limit: Armor só auth/upload; leituras via rate limiter ASP.NET (429 com CORS); local sem Armor
 - Account id / KSA / imagem: `bff-service`; Service k8s: `bff`
 - TTL progresso: const default **3s** (`ProgressCacheOptions.DefaultTtlSeconds`)
 
