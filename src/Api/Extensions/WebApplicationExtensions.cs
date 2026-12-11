@@ -10,6 +10,7 @@ public static class WebApplicationExtensions
     {
         app.UsePathBase(PathBase);
         app.UseCors(FrontCorsExtensions.PolicyName);
+        app.UseRateLimiter();
         app.UseMiddleware<RequestIdMiddleware>();
         app.UseSwagger();
         app.UseSwaggerUI(options =>

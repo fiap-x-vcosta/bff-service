@@ -34,7 +34,7 @@ Dependências apontam para dentro. Sem comentários narrativos em C#. Apply/dest
 
 - PathBase público `/bff`; rotas de produto sem prefixo de nome de repo
 - Progresso: miss Redis → `processamento-api`; falha parcial → `progresso: null`
-- Rate limit: Cloud Armor (não middleware na API); local sem Armor
+- Rate limit: Armor só auth/upload; leituras via rate limiter ASP.NET (429 com CORS); local sem Armor
 - Account id / KSA / imagem: `bff-service`; Service k8s: `bff`
 - TTL progresso: const default **3s** (`ProgressCacheOptions.DefaultTtlSeconds`)
 
@@ -49,7 +49,7 @@ dotnet test tests/UnitTests/UnitTests.csproj -c Release \
   /p:CoverletOutputFormat=cobertura \
   /p:CoverletOutput=../../test-results/coverage/coverage \
   /p:Include=[Domain]*%2c[Application]*%2c[Infrastructure]*%2c[Api]* \
-  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs \
+  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs%2c**/RateLimitingExtensions.cs \
   /p:Threshold=80 \
   /p:ThresholdType=line%2Cbranch \
   /p:ThresholdStat=minimum

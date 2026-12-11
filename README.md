@@ -48,12 +48,11 @@ Headers permitidos: `Authorization`, `Content-Type`. Métodos: `GET`, `POST`. Se
 
 ### Rate limit (GCP)
 
-Cloud Armor Standard (policy `bff-armor`), por IP, `deny(429)`:
+- **Cloud Armor** (policy `bff-armor`), por IP, `deny(429)` **sem** headers CORS (resposta na borda):
+  - **20 req / 60 s:** `/bff/auth/*`, JWKS, `POST /bff/videos`
+- **ASP.NET rate limit** (após `UseCors`), por IP, **300 req / 60 s** nas demais rotas — `429` com CORS + Problem Details (debugável no browser)
 
-- **5 req / 60 s:** `/bff/auth/*`, JWKS, `POST /bff/videos`
-- **60 req / 60 s:** demais rotas sob `/bff`
-
-A policy sobe/desce com `tf-apply` / `tf-destroy` deste repo (~US$ 5/policy + US$ 1/rule/mês enquanto existir). **Sempre** destruir na janela (`demo-down`) para não sangrar custo.
+A policy Armor sobe/desce com `tf-apply` / `tf-destroy` (~US$ 5/policy + regra/mês). **Sempre** destruir na janela (`demo-down`).
 
 ## Infra (Terraform)
 
@@ -107,7 +106,7 @@ dotnet test tests/UnitTests/UnitTests.csproj -c Release \
   /p:CollectCoverage=true \
   /p:CoverletOutputFormat=cobertura \
   /p:CoverletOutput=../../test-results/coverage/coverage \
-  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs \
+  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs%2c**/RateLimitingExtensions.cs \
   /p:Threshold=80 \
   /p:ThresholdType=line%2Cbranch \
   /p:ThresholdStat=minimum
