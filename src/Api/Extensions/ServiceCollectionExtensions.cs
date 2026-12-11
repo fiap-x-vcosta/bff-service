@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Application.Options;
 using BuildingBlocks.Http.Auth;
 using BuildingBlocks.Http.ProblemDetails;
 using Domain.Exceptions;
@@ -9,15 +8,10 @@ namespace Api.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    private static readonly string[] AllowedHeaders = ["Authorization", "Content-Type"];
-    private static readonly string[] AllowedMethods = ["GET", "POST"];
-
     public static void AddApiServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddInfrastructure(configuration);
-
-        services.Configure<CorsOptions>(configuration.GetSection(CorsOptions.SectionName));
-        AddFrontCors(services, configuration);
+        services.AddFrontCors(configuration);
 
         services.AddMediatR(cfg =>
             cfg.RegisterServicesFromAssembly(
@@ -42,32 +36,5 @@ public static class ServiceCollectionExtensions
             {
                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
-    }
-
-    private static void AddFrontCors(IServiceCollection services, IConfiguration configuration)
-    {
-        var origins = configuration.GetSection(CorsOptions.SectionName)
-            .Get<CorsOptions>()?
-            .AllowedOrigins
-            .Where(static o => !string.IsNullOrWhiteSpace(o))
-            .Select(static o => o.Trim())
-            .Distinct(StringComparer.Ordinal)
-            .ToArray() ?? [];
-
-        services.AddCors(options =>
-        {
-            options.AddPolicy(CorsPolicies.Front, policy =>
-            {
-                if (origins.Length == 0)
-                {
-                    policy.SetIsOriginAllowed(_ => false);
-                    return;
-                }
-
-                policy.WithOrigins(origins)
-                    .WithHeaders(AllowedHeaders)
-                    .WithMethods(AllowedMethods);
-            });
-        });
     }
 }
