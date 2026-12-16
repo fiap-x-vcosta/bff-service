@@ -25,17 +25,32 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
     }
 
     public async Task<VideoListDto> ListarAsync(
-        int limit,
-        string? cursor,
+        ListarVideosFiltro filtro,
         string bearerToken,
         CancellationToken cancellationToken)
     {
-        var path = $"upload/videos?limit={limit}";
-        if (!string.IsNullOrWhiteSpace(cursor))
+        var query = new List<string> { $"limit={filtro.Limit}" };
+        if (!string.IsNullOrWhiteSpace(filtro.Cursor))
         {
-            path += $"&cursor={Uri.EscapeDataString(cursor)}";
+            query.Add($"cursor={Uri.EscapeDataString(filtro.Cursor)}");
         }
 
+        if (!string.IsNullOrWhiteSpace(filtro.Sort))
+        {
+            query.Add($"sort={Uri.EscapeDataString(filtro.Sort)}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(filtro.Nome))
+        {
+            query.Add($"nome={Uri.EscapeDataString(filtro.Nome)}");
+        }
+
+        foreach (var status in filtro.Statuses)
+        {
+            query.Add($"status={Uri.EscapeDataString(status)}");
+        }
+
+        var path = "upload/videos?" + string.Join('&', query);
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         HttpProxy.SetBearer(request, bearerToken);
         using var response = await http.SendAsync(request, cancellationToken);
@@ -91,7 +106,29 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
             nextCursor = cursorEl.GetString();
         }
 
-        return new VideoListDto(items, nextCursor);
+        string? prevCursor = null;
+        if (doc.RootElement.TryGetProperty("prevCursor", out var prevEl)
+            && prevEl.ValueKind == JsonValueKind.String)
+        {
+            prevCursor = prevEl.GetString();
+        }
+
+        var totalCount = doc.RootElement.TryGetProperty("totalCount", out var totalEl)
+            && totalEl.TryGetInt32(out var total)
+            ? total
+            : items.Count;
+        var limit = doc.RootElement.TryGetProperty("limit", out var limitEl)
+            && limitEl.TryGetInt32(out var lim)
+            ? lim
+            : filtro.Limit;
+        var totalPages = doc.RootElement.TryGetProperty("totalPages", out var pagesEl)
+            && pagesEl.TryGetInt32(out var pages)
+            ? pages
+            : totalCount == 0
+                ? 0
+                : (int)Math.Ceiling(totalCount / (double)limit);
+
+        return new VideoListDto(items, nextCursor, prevCursor, totalCount, totalPages, limit);
     }
 
     public async Task<ProxyResult> GetThumbAsync(

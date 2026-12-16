@@ -11,8 +11,7 @@ public interface IUploadGateway
         CancellationToken cancellationToken);
 
     Task<VideoListDto> ListarAsync(
-        int limit,
-        string? cursor,
+        ListarVideosFiltro filtro,
         string bearerToken,
         CancellationToken cancellationToken);
 

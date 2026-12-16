@@ -37,7 +37,7 @@ public sealed class VideosControllerTests
         var userId = Guid.NewGuid();
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<ListarVideosQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new VideoListDto([], null));
+            .ReturnsAsync(new VideoListDto([], null, null, 0, 0, 20));
         mediator.Setup(m => m.Send(It.IsAny<ObterProgressoQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ProgressoDto(videoId, "ExtraindoFrames", 1, 2, 50));
         mediator.Setup(m => m.Send(It.IsAny<ObterDownloadQuery>(), It.IsAny<CancellationToken>()))
@@ -49,7 +49,7 @@ public sealed class VideosControllerTests
 
         var sut = CreateSut(mediator.Object, withBearer: true, userId: userId);
 
-        Assert.IsType<OkObjectResult>(await sut.List(20, null, CancellationToken.None));
+        Assert.IsType<OkObjectResult>(await sut.List(20, null, null, null, null, CancellationToken.None));
         Assert.IsType<OkObjectResult>(await sut.Progresso(videoId, CancellationToken.None));
         Assert.IsType<OkObjectResult>(await sut.Download(videoId, CancellationToken.None));
         Assert.NotNull(await sut.Thumb(videoId, 0, CancellationToken.None));
