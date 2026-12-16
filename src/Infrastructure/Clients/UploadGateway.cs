@@ -14,14 +14,12 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
         string bearerToken,
         CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "upload/videos")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "upload/videos");
+        request.Content = JsonContent.Create(new
         {
-            Content = JsonContent.Create(new
-            {
-                nomeOriginal,
-                contentType
-            })
-        };
+            nomeOriginal,
+            contentType
+        });
         HttpProxy.SetBearer(request, bearerToken);
         return await HttpProxy.SendAsync(http, request, cancellationToken);
     }
