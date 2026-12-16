@@ -23,7 +23,7 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | POST | `/bff/auth/registro` | Proxy → `autenticacao` |
 | POST | `/bff/auth/login` | Proxy → `autenticacao` |
 | GET | `/bff/.well-known/jwks.json` | Proxy → `autenticacao` |
-| POST | `/bff/videos` | Proxy upload (JWT) |
+| POST | `/bff/videos` | Sessão de upload (JWT) → `upload`; resposta com `videoId` + URL assinada; **sem** proxy do arquivo |
 | GET | `/bff/videos` | Lista `upload` + progresso cache-aside |
 | GET | `/bff/videos/{id}/progresso` | Progresso via Redis/`processamento-api` |
 | GET | `/bff/videos/{id}/download` | URL assinada do zip |
@@ -42,7 +42,7 @@ Headers permitidos: `Authorization`, `Content-Type`. Métodos: `GET`, `POST`. Se
 ### Timeouts e falha parcial (vigente)
 
 - Timeout HTTP default de progresso/`processamento`: **3s** (`Downstream:Processamento:TimeoutSeconds`).
-- Upload pode usar timeout maior (default **30s**).
+- Sessão de upload usa timeout curto (default **30s**); o PUT da mídia vai ao storage, não ao `bff`.
 - Na listagem, se Redis/`processamento-api` falhar para um item `processando`, o item segue na página com **`progresso: null`** (HTTP 200 da lista).
 - Thumbs na lista são reescritas de `/upload/videos/...` para `/bff/videos/...`.
 
