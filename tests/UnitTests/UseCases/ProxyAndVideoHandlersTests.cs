@@ -75,7 +75,7 @@ public sealed class ProxyAndVideoHandlersTests
     {
         var videoId = Guid.NewGuid();
         var userId = Guid.NewGuid();
-        var dto = new ProgressoDto(videoId, "Processando", 1, 2, 50);
+        var dto = new ProgressoDto(videoId, "ExtraindoFrames", 1, 2, 50);
         var reader = new Mock<IProgressoReader>();
         reader.Setup(r => r.GetAsync(userId, videoId, It.IsAny<CancellationToken>())).ReturnsAsync(dto);
 

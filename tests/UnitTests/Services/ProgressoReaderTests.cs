@@ -21,7 +21,7 @@ public sealed class ProgressoReaderTests
     {
         var userId = Guid.NewGuid();
         var videoId = Guid.NewGuid();
-        var dto = new ProgressoDto(videoId, "Processando", 3, 10, 30);
+        var dto = new ProgressoDto(videoId, "ExtraindoFrames", 3, 10, 30);
         var cache = new Mock<IProgressCache>();
         cache.Setup(c => c.GetAsync(userId, videoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(JsonSerializer.Serialize(dto, JsonOptions));
@@ -41,7 +41,7 @@ public sealed class ProgressoReaderTests
     {
         var userId = Guid.NewGuid();
         var videoId = Guid.NewGuid();
-        var dto = new ProgressoDto(videoId, "Processando", 5, 10, 50);
+        var dto = new ProgressoDto(videoId, "ExtraindoFrames", 5, 10, 50);
         var cache = new Mock<IProgressCache>();
         cache.Setup(c => c.GetAsync(userId, videoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((string?)null);
@@ -85,7 +85,7 @@ public sealed class ProgressoReaderTests
     {
         var userId = Guid.NewGuid();
         var videoId = Guid.NewGuid();
-        var dto = new ProgressoDto(videoId, "Processando", 1, 2, 50);
+        var dto = new ProgressoDto(videoId, "ExtraindoFrames", 1, 2, 50);
         var cache = new Mock<IProgressCache>();
         cache.Setup(c => c.GetAsync(userId, videoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync("{not-json");
