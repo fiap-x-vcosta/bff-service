@@ -48,7 +48,13 @@ public sealed class ListarVideosQueryHandler(
             items.Add(item with { Progresso = progresso, Thumbs = thumbs });
         }
 
-        return page with { Items = items };
+        return new VideoListDto(
+            items,
+            page.NextCursor,
+            page.PrevCursor,
+            page.TotalCount,
+            page.TotalPages,
+            page.Limit);
     }
 
     public static string RewriteThumbPath(string thumb)
