@@ -32,8 +32,7 @@ public sealed class ProxyAndVideoHandlersTests
     {
         var expected = new ProxyResult(202, null, []);
         var upload = new Mock<IUploadGateway>();
-        upload.Setup(u => u.UploadAsync(
-                It.IsAny<Stream>(),
+        upload.Setup(u => u.CriarSessaoAsync(
                 "a.mp4",
                 "video/mp4",
                 "Bearer t",
@@ -45,11 +44,10 @@ public sealed class ProxyAndVideoHandlersTests
         upload.Setup(u => u.CancelarAsync(videoId, "Bearer t", It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
 
-        await using var stream = new MemoryStream([1, 2, 3]);
         Assert.Same(
             expected,
             await new UploadVideoCommandHandler(upload.Object)
-                .Handle(new UploadVideoCommand(stream, "a.mp4", "video/mp4", "Bearer t"), CancellationToken.None));
+                .Handle(new UploadVideoCommand("a.mp4", "video/mp4", "Bearer t"), CancellationToken.None));
         Assert.Same(
             expected,
             await new ObterThumbQueryHandler(upload.Object)
