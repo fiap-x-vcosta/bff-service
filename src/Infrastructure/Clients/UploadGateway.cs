@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Application.Abstractions.Clients;
 using Application.Models;
@@ -8,24 +8,18 @@ namespace Infrastructure.Clients;
 
 public sealed class UploadGateway(HttpClient http) : IUploadGateway
 {
-    public async Task<ProxyResult> UploadAsync(
-        Stream fileStream,
-        string fileName,
-        string contentType,
+    public async Task<ProxyResult> CriarSessaoAsync(
+        string? nomeOriginal,
+        string? contentType,
         string bearerToken,
         CancellationToken cancellationToken)
     {
-        using var content = new MultipartFormDataContent();
-        var streamContent = new StreamContent(fileStream);
-        if (!string.IsNullOrWhiteSpace(contentType))
-        {
-            streamContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-        }
-
-        content.Add(streamContent, "arquivo", string.IsNullOrWhiteSpace(fileName) ? "video.bin" : fileName);
-
         using var request = new HttpRequestMessage(HttpMethod.Post, "upload/videos");
-        request.Content = content;
+        request.Content = JsonContent.Create(new
+        {
+            nomeOriginal,
+            contentType
+        });
         HttpProxy.SetBearer(request, bearerToken);
         return await HttpProxy.SendAsync(http, request, cancellationToken);
     }

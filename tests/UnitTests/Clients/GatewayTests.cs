@@ -145,9 +145,8 @@ public sealed class GatewayTests
             });
         using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
-        await using var stream = new MemoryStream([9]);
 
-        var upload = await sut.UploadAsync(stream, "a.mp4", "video/mp4", "Bearer x", CancellationToken.None);
+        var upload = await sut.CriarSessaoAsync("a.mp4", "video/mp4", "Bearer x", CancellationToken.None);
         var thumb = await sut.GetThumbAsync(Guid.NewGuid(), 0, "Bearer x", CancellationToken.None);
         var cancel = await sut.CancelarAsync(Guid.NewGuid(), "Bearer x", CancellationToken.None);
 
@@ -255,7 +254,7 @@ public sealed class GatewayTests
     }
 
     [Fact]
-    public async Task UploadGateway_Upload_DefaultFileNameWhenEmpty()
+    public async Task UploadGateway_CriarSessao_SemMetadados()
     {
         var handler = new StubHandler((_, _) =>
             new HttpResponseMessage(HttpStatusCode.Accepted)
@@ -264,9 +263,8 @@ public sealed class GatewayTests
             });
         using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
-        await using var stream = new MemoryStream([1]);
 
-        var result = await sut.UploadAsync(stream, " ", "", "tok", CancellationToken.None);
+        var result = await sut.CriarSessaoAsync(null, null, "tok", CancellationToken.None);
 
         Assert.Equal(202, result.StatusCode);
     }

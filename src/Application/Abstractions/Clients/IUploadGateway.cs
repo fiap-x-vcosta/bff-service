@@ -4,10 +4,9 @@ namespace Application.Abstractions.Clients;
 
 public interface IUploadGateway
 {
-    Task<ProxyResult> UploadAsync(
-        Stream fileStream,
-        string fileName,
-        string contentType,
+    Task<ProxyResult> CriarSessaoAsync(
+        string? nomeOriginal,
+        string? contentType,
         string bearerToken,
         CancellationToken cancellationToken);
 

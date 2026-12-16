@@ -13,30 +13,21 @@ namespace UnitTests.Api;
 public sealed class VideosControllerTests
 {
     [Fact]
-    public async Task Upload_WithoutFile_ReturnsBadRequest()
-    {
-        var sut = CreateSut(new Mock<IMediator>().Object);
-        var result = await sut.Upload(null, CancellationToken.None);
-        Assert.IsType<BadRequestObjectResult>(result);
-    }
-
-    [Fact]
-    public async Task Upload_WithFile_SendsCommand()
+    public async Task CriarSessao_SendsCommand()
     {
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<UploadVideoCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ProxyResult(202, "application/json", "{}"u8.ToArray()));
         var sut = CreateSut(mediator.Object, withBearer: true);
-        var file = new FormFile(new MemoryStream([1, 2, 3]), 0, 3, "arquivo", "a.mp4")
-        {
-            Headers = new HeaderDictionary(),
-            ContentType = "video/mp4"
-        };
 
-        var result = await sut.Upload(file, CancellationToken.None);
+        var result = await sut.CriarSessao(
+            new CriarSessaoUploadRequest { NomeOriginal = "a.mp4", ContentType = "video/mp4" },
+            CancellationToken.None);
 
         Assert.NotNull(result);
-        mediator.Verify(m => m.Send(It.IsAny<UploadVideoCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+        mediator.Verify(m => m.Send(
+            It.Is<UploadVideoCommand>(c => c.NomeOriginal == "a.mp4" && c.ContentType == "video/mp4"),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

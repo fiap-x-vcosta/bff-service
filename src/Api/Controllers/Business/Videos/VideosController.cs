@@ -13,22 +13,15 @@ namespace Api.Controllers.Business.Videos;
 [Route("videos")]
 public sealed class VideosController(IMediator mediator) : ControllerBase
 {
-    private static readonly string[] ArquivoObrigatorioErrors = ["Arquivo obrigatório."];
-
     [HttpPost]
-    public async Task<IActionResult> Upload(IFormFile? arquivo, CancellationToken cancellationToken)
+    public async Task<IActionResult> CriarSessao(
+        [FromBody] CriarSessaoUploadRequest? request,
+        CancellationToken cancellationToken)
     {
-        if (arquivo is null || arquivo.Length == 0)
-        {
-            return BadRequest(new { errors = ArquivoObrigatorioErrors });
-        }
-
-        await using var stream = arquivo.OpenReadStream();
         var result = await mediator.Send(
             new UploadVideoCommand(
-                stream,
-                arquivo.FileName,
-                arquivo.ContentType,
+                request?.NomeOriginal,
+                request?.ContentType,
                 GetBearerToken()),
             cancellationToken);
 
