@@ -45,7 +45,7 @@ public sealed class GatewayTests
                 {
                     videoId,
                     nomeOriginal = "demo.mp4",
-                    status = "Processando",
+                    status = "ExtraindoFrames",
                     motivo = (string?)null,
                     criadoEm,
                     durationSeconds = 1.5,
@@ -167,7 +167,7 @@ public sealed class GatewayTests
                 var body = JsonSerializer.Serialize(new
                 {
                     videoId,
-                    status = "Processando",
+                    status = "ExtraindoFrames",
                     ultimoFrameProcessado = 4,
                     totalFrames = 10,
                     progressoPercentual = 40.0

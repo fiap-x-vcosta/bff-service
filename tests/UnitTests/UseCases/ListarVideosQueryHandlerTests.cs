@@ -9,7 +9,7 @@ namespace UnitTests.UseCases;
 public sealed class ListarVideosQueryHandlerTests
 {
     [Fact]
-    public async Task Handle_EnrichesProcessando_AndRewritesThumbs()
+    public async Task Handle_EnrichesExtraindoFrames_AndRewritesThumbs()
     {
         var videoId = Guid.NewGuid();
         var upload = new Mock<IUploadGateway>();
@@ -19,7 +19,7 @@ public sealed class ListarVideosQueryHandlerTests
                     new VideoListItemDto(
                         videoId,
                         "demo.mp4",
-                        "Processando",
+                        "ExtraindoFrames",
                         null,
                         DateTime.UtcNow,
                         1,
@@ -32,7 +32,7 @@ public sealed class ListarVideosQueryHandlerTests
                 null));
 
         var userId = Guid.NewGuid();
-        var progresso = new ProgressoDto(videoId, "Processando", 2, 10, 20);
+        var progresso = new ProgressoDto(videoId, "ExtraindoFrames", 2, 10, 20);
         var reader = new Mock<IProgressoReader>();
         reader.Setup(r => r.GetAsync(userId, videoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(progresso);
@@ -56,6 +56,39 @@ public sealed class ListarVideosQueryHandlerTests
     }
 
     [Fact]
+    public async Task Handle_CriandoZip_NaoConsultaProgresso()
+    {
+        var videoId = Guid.NewGuid();
+        var upload = new Mock<IUploadGateway>();
+        upload.Setup(u => u.ListarAsync(It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new VideoListDto(
+                [
+                    new VideoListItemDto(
+                        videoId,
+                        null,
+                        "CriandoZip",
+                        null,
+                        DateTime.UtcNow,
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        null)
+                ],
+                null));
+
+        var reader = new Mock<IProgressoReader>(MockBehavior.Strict);
+        var sut = new ListarVideosQueryHandler(upload.Object, reader.Object);
+
+        var result = await sut.Handle(
+            new ListarVideosQuery(10, null, "t", Guid.NewGuid()),
+            CancellationToken.None);
+
+        Assert.Null(result.Items[0].Progresso);
+    }
+
+    [Fact]
     public async Task Handle_PartialFailure_KeepsProgressoNull()
     {
         var videoId = Guid.NewGuid();
@@ -66,7 +99,7 @@ public sealed class ListarVideosQueryHandlerTests
                     new VideoListItemDto(
                         videoId,
                         null,
-                        "Processando",
+                        "ExtraindoFrames",
                         null,
                         DateTime.UtcNow,
                         null,

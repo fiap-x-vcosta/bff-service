@@ -43,7 +43,7 @@ Headers permitidos: `Authorization`, `Content-Type`. Métodos: `GET`, `POST`. Se
 
 - Timeout HTTP default de progresso/`processamento`: **3s** (`Downstream:Processamento:TimeoutSeconds`).
 - Sessão de upload usa timeout curto (default **30s**); o PUT da mídia vai ao storage, não ao `bff`.
-- Na listagem, se Redis/`processamento-api` falhar para um item `processando`, o item segue na página com **`progresso: null`** (HTTP 200 da lista).
+- Na listagem, se Redis/`processamento-api` falhar para um item `extraindo frames`, o item segue na página com **`progresso: null`** (HTTP 200 da lista). Progresso N/total só enriquece `ExtraindoFrames` (em `CriandoZip` a UI usa indicador indeterminado).
 - Thumbs na lista são reescritas de `/upload/videos/...` para `/bff/videos/...`.
 
 ### Rate limit (GCP)

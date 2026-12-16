@@ -39,7 +39,7 @@ public sealed class VideosControllerTests
         mediator.Setup(m => m.Send(It.IsAny<ListarVideosQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new VideoListDto([], null));
         mediator.Setup(m => m.Send(It.IsAny<ObterProgressoQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ProgressoDto(videoId, "Processando", 1, 2, 50));
+            .ReturnsAsync(new ProgressoDto(videoId, "ExtraindoFrames", 1, 2, 50));
         mediator.Setup(m => m.Send(It.IsAny<ObterDownloadQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new DownloadDto(videoId, "https://z"));
         mediator.Setup(m => m.Send(It.IsAny<ObterThumbQuery>(), It.IsAny<CancellationToken>()))

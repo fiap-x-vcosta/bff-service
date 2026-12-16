@@ -12,7 +12,7 @@ public sealed class ListarVideosQueryHandler(
     IUploadGateway upload,
     IProgressoReader progressoReader) : IRequestHandler<ListarVideosQuery, VideoListDto>
 {
-    public const string StatusProcessando = "Processando";
+    public const string StatusExtraindoFrames = "ExtraindoFrames";
 
     public async Task<VideoListDto> Handle(ListarVideosQuery request, CancellationToken cancellationToken)
     {
@@ -22,7 +22,7 @@ public sealed class ListarVideosQueryHandler(
         foreach (var item in page.Items)
         {
             ProgressoDto? progresso = null;
-            if (string.Equals(item.Status, StatusProcessando, StringComparison.Ordinal))
+            if (string.Equals(item.Status, StatusExtraindoFrames, StringComparison.Ordinal))
             {
                 progresso = await progressoReader.GetAsync(request.UserId, item.VideoId, cancellationToken);
             }
