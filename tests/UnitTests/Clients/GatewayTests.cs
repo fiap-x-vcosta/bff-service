@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Application.Models;
 using Domain.Exceptions;
 using Infrastructure.Clients;
 using Microsoft.Extensions.Configuration;
@@ -55,7 +56,11 @@ public sealed class GatewayTests
                     thumbs = new[] { $"/upload/videos/{videoId:D}/thumbs/0" }
                 }
             },
-            nextCursor = "c1"
+            nextCursor = "c1",
+            prevCursor = "p1",
+            totalCount = 1,
+            totalPages = 1,
+            limit = 20
         });
         var handler = new StubHandler((_, _) =>
             new HttpResponseMessage(HttpStatusCode.OK)
@@ -65,7 +70,10 @@ public sealed class GatewayTests
         using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
 
-        var page = await sut.ListarAsync(20, "cur", "Bearer tok", CancellationToken.None);
+        var page = await sut.ListarAsync(
+            new ListarVideosFiltro(20, "cur", "criadoEm:desc", "demo", ["Sucesso"]),
+            "Bearer tok",
+            CancellationToken.None);
 
         Assert.Single(page.Items);
         Assert.Equal(videoId, page.Items[0].VideoId);
@@ -76,7 +84,11 @@ public sealed class GatewayTests
         Assert.Equal(20, page.Items[0].Height);
         Assert.Equal(30L, page.Items[0].SizeBytes);
         Assert.Equal("c1", page.NextCursor);
+        Assert.Equal("p1", page.PrevCursor);
+        Assert.Equal(1, page.TotalCount);
         Assert.Contains("cursor=cur", handler.Paths[0], StringComparison.Ordinal);
+        Assert.Contains("nome=demo", handler.Paths[0], StringComparison.Ordinal);
+        Assert.Contains("status=Sucesso", handler.Paths[0], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -91,7 +103,7 @@ public sealed class GatewayTests
         var sut = new UploadGateway(http);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            sut.ListarAsync(10, null, "t", CancellationToken.None));
+            sut.ListarAsync(new ListarVideosFiltro(10, null, null, null, []), "t", CancellationToken.None));
     }
 
     [Fact]
@@ -106,7 +118,7 @@ public sealed class GatewayTests
         var sut = new UploadGateway(http);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            sut.ListarAsync(10, null, "t", CancellationToken.None));
+            sut.ListarAsync(new ListarVideosFiltro(10, null, null, null, []), "t", CancellationToken.None));
     }
 
     [Fact]
@@ -124,7 +136,7 @@ public sealed class GatewayTests
         using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
 
-        var page = await sut.ListarAsync(5, null, "t", CancellationToken.None);
+        var page = await sut.ListarAsync(new ListarVideosFiltro(5, null, null, null, []), "t", CancellationToken.None);
 
         Assert.Equal("x", page.Items[0].Motivo);
         Assert.Null(page.Items[0].DurationSeconds);

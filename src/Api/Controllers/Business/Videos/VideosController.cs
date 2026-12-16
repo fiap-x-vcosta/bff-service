@@ -32,10 +32,20 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> List(
         [FromQuery] int limit = 20,
         [FromQuery] string? cursor = null,
+        [FromQuery] string? sort = null,
+        [FromQuery] string? nome = null,
+        [FromQuery] string[]? status = null,
         CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(
-            new ListarVideosQuery(limit, cursor, GetBearerToken(), GetUserId()),
+            new ListarVideosQuery(
+                limit,
+                cursor,
+                sort,
+                nome,
+                status ?? [],
+                GetBearerToken(),
+                GetUserId()),
             cancellationToken);
         return Ok(result);
     }

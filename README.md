@@ -24,7 +24,7 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | POST | `/bff/auth/login` | Proxy → `autenticacao` |
 | GET | `/bff/.well-known/jwks.json` | Proxy → `autenticacao` |
 | POST | `/bff/videos` | Sessão de upload (JWT) → `upload`; resposta com `videoId` + URL assinada; **sem** proxy do arquivo ([ADR 006](https://github.com/fiap-x-vcosta/docs/blob/main/adrs/006-upload-url-assinada-finalize.md)) |
-| GET | `/bff/videos` | Lista `upload` + progresso cache-aside |
+| GET | `/bff/videos` | Lista `upload` (`limit`/`cursor`/`sort`/`nome`/`status`) + progresso cache-aside; `prevCursor`/`totalCount`/`totalPages` |
 | GET | `/bff/videos/{id}/progresso` | Progresso via Redis/`processamento-api` |
 | GET | `/bff/videos/{id}/download` | URL assinada do zip |
 | GET | `/bff/videos/{id}/thumbs/{index}` | Proxy thumb |

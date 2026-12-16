@@ -5,8 +5,14 @@ using MediatR;
 
 namespace Application.UseCases.Videos;
 
-public sealed record ListarVideosQuery(int Limit, string? Cursor, string BearerToken, Guid UserId)
-    : IRequest<VideoListDto>;
+public sealed record ListarVideosQuery(
+    int Limit,
+    string? Cursor,
+    string? Sort,
+    string? Nome,
+    IReadOnlyList<string> Statuses,
+    string BearerToken,
+    Guid UserId) : IRequest<VideoListDto>;
 
 public sealed class ListarVideosQueryHandler(
     IUploadGateway upload,
@@ -16,7 +22,15 @@ public sealed class ListarVideosQueryHandler(
 
     public async Task<VideoListDto> Handle(ListarVideosQuery request, CancellationToken cancellationToken)
     {
-        var page = await upload.ListarAsync(request.Limit, request.Cursor, request.BearerToken, cancellationToken);
+        var page = await upload.ListarAsync(
+            new ListarVideosFiltro(
+                request.Limit,
+                request.Cursor,
+                request.Sort,
+                request.Nome,
+                request.Statuses),
+            request.BearerToken,
+            cancellationToken);
         var items = new List<VideoListItemDto>(page.Items.Count);
 
         foreach (var item in page.Items)
@@ -34,7 +48,13 @@ public sealed class ListarVideosQueryHandler(
             items.Add(item with { Progresso = progresso, Thumbs = thumbs });
         }
 
-        return page with { Items = items };
+        return new VideoListDto(
+            items,
+            page.NextCursor,
+            page.PrevCursor,
+            page.TotalCount,
+            page.TotalPages,
+            page.Limit);
     }
 
     public static string RewriteThumbPath(string thumb)

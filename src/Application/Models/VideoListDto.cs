@@ -2,7 +2,11 @@ namespace Application.Models;
 
 public sealed record VideoListDto(
     IReadOnlyList<VideoListItemDto> Items,
-    string? NextCursor);
+    string? NextCursor,
+    string? PrevCursor,
+    int TotalCount,
+    int TotalPages,
+    int Limit);
 
 public sealed record VideoListItemDto(
     Guid VideoId,
@@ -16,3 +20,10 @@ public sealed record VideoListItemDto(
     long? SizeBytes,
     IReadOnlyList<string> Thumbs,
     ProgressoDto? Progresso);
+
+public sealed record ListarVideosFiltro(
+    int Limit,
+    string? Cursor,
+    string? Sort,
+    string? Nome,
+    IReadOnlyList<string> Statuses);
