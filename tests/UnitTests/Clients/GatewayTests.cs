@@ -161,10 +161,12 @@ public sealed class GatewayTests
         var upload = await sut.CriarSessaoAsync("a.mp4", "video/mp4", "Bearer x", CancellationToken.None);
         var thumb = await sut.GetThumbAsync(Guid.NewGuid(), 0, "Bearer x", CancellationToken.None);
         var cancel = await sut.CancelarAsync(Guid.NewGuid(), "Bearer x", CancellationToken.None);
+        var retomar = await sut.RetomarUploadAsync(Guid.NewGuid(), "video/mp4", "Bearer x", CancellationToken.None);
 
         Assert.Equal(202, upload.StatusCode);
         Assert.Equal(202, thumb.StatusCode);
         Assert.Equal(202, cancel.StatusCode);
+        Assert.Equal(202, retomar.StatusCode);
     }
 
     [Fact]

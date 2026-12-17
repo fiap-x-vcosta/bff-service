@@ -86,6 +86,18 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
         return ProxyActionResult.From(result);
     }
 
+    [HttpPost("{videoId:guid}/retomada-upload")]
+    public async Task<IActionResult> RetomarUpload(
+        Guid videoId,
+        [FromBody] RetomarUploadRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(
+            new RetomarUploadCommand(videoId, request?.ContentType, GetBearerToken()),
+            cancellationToken);
+        return ProxyActionResult.From(result);
+    }
+
     private Guid GetUserId()
     {
         var sub = User.FindFirstValue(UsuarioJwtClaims.Sub)

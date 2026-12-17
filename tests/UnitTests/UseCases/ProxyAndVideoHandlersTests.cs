@@ -43,6 +43,8 @@ public sealed class ProxyAndVideoHandlersTests
             .ReturnsAsync(expected);
         upload.Setup(u => u.CancelarAsync(videoId, "Bearer t", It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
+        upload.Setup(u => u.RetomarUploadAsync(videoId, "video/mp4", "Bearer t", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(expected);
 
         Assert.Same(
             expected,
@@ -56,6 +58,10 @@ public sealed class ProxyAndVideoHandlersTests
             expected,
             await new CancelarVideoCommandHandler(upload.Object)
                 .Handle(new CancelarVideoCommand(videoId, "Bearer t"), CancellationToken.None));
+        Assert.Same(
+            expected,
+            await new RetomarUploadCommandHandler(upload.Object)
+                .Handle(new RetomarUploadCommand(videoId, "video/mp4", "Bearer t"), CancellationToken.None));
     }
 
     [Fact]
