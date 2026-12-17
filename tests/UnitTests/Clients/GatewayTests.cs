@@ -158,13 +158,19 @@ public sealed class GatewayTests
         using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
 
+        var videoId = Guid.NewGuid();
         var upload = await sut.CriarSessaoAsync("a.mp4", "video/mp4", "Bearer x", CancellationToken.None);
-        var thumb = await sut.GetThumbAsync(Guid.NewGuid(), 0, "Bearer x", CancellationToken.None);
-        var cancel = await sut.CancelarAsync(Guid.NewGuid(), "Bearer x", CancellationToken.None);
+        var thumb = await sut.GetThumbAsync(videoId, 0, "Bearer x", CancellationToken.None);
+        var cancel = await sut.CancelarAsync(videoId, "Bearer x", CancellationToken.None);
+        var retomar = await sut.RetomarUploadAsync(videoId, "video/mp4", "Bearer x", CancellationToken.None);
 
         Assert.Equal(202, upload.StatusCode);
         Assert.Equal(202, thumb.StatusCode);
         Assert.Equal(202, cancel.StatusCode);
+        Assert.Equal(202, retomar.StatusCode);
+        Assert.Contains(
+            handler.Paths,
+            p => p.Contains($"upload/videos/{videoId:D}/retomada-upload", StringComparison.Ordinal));
     }
 
     [Fact]

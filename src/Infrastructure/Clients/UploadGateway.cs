@@ -156,6 +156,20 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
         return await HttpProxy.SendAsync(http, request, cancellationToken);
     }
 
+    public async Task<ProxyResult> RetomarUploadAsync(
+        Guid videoId,
+        string? contentType,
+        string bearerToken,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"upload/videos/{videoId:D}/retomada-upload");
+        request.Content = JsonContent.Create(new { contentType });
+        HttpProxy.SetBearer(request, bearerToken);
+        return await HttpProxy.SendAsync(http, request, cancellationToken);
+    }
+
     private static double? ReadNullableDouble(JsonElement el, string name)
     {
         if (!el.TryGetProperty(name, out var prop) || prop.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)

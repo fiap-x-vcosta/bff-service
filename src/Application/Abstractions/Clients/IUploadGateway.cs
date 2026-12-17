@@ -25,4 +25,10 @@ public interface IUploadGateway
         Guid videoId,
         string bearerToken,
         CancellationToken cancellationToken);
+
+    Task<ProxyResult> RetomarUploadAsync(
+        Guid videoId,
+        string? contentType,
+        string bearerToken,
+        CancellationToken cancellationToken);
 }

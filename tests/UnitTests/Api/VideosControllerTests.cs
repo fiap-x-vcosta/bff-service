@@ -46,6 +46,8 @@ public sealed class VideosControllerTests
             .ReturnsAsync(new ProxyResult(200, "image/jpeg", [1]));
         mediator.Setup(m => m.Send(It.IsAny<CancelarVideoCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ProxyResult(202, null, []));
+        mediator.Setup(m => m.Send(It.IsAny<RetomarUploadCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ProxyResult(200, "application/json", "{}"u8.ToArray()));
 
         var sut = CreateSut(mediator.Object, withBearer: true, userId: userId);
 
@@ -54,6 +56,29 @@ public sealed class VideosControllerTests
         Assert.IsType<OkObjectResult>(await sut.Download(videoId, CancellationToken.None));
         Assert.NotNull(await sut.Thumb(videoId, 0, CancellationToken.None));
         Assert.NotNull(await sut.Cancel(videoId, CancellationToken.None));
+        Assert.NotNull(await sut.RetomarUpload(
+            videoId,
+            new RetomarUploadRequest { ContentType = "video/mp4" },
+            CancellationToken.None));
+        mediator.Verify(m => m.Send(
+            It.Is<RetomarUploadCommand>(c =>
+                c.VideoId == videoId && c.ContentType == "video/mp4" && c.BearerToken == "Bearer tok"),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RetomarUpload_NullBody_SendsNullContentType()
+    {
+        var videoId = Guid.NewGuid();
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<RetomarUploadCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ProxyResult(200, "application/json", "{}"u8.ToArray()));
+        var sut = CreateSut(mediator.Object, withBearer: true);
+
+        Assert.NotNull(await sut.RetomarUpload(videoId, null, CancellationToken.None));
+        mediator.Verify(m => m.Send(
+            It.Is<RetomarUploadCommand>(c => c.VideoId == videoId && c.ContentType == null),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
