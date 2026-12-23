@@ -115,6 +115,6 @@ dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
 
 ## CI / CD
 
-- `ci-dotnet` + `ci-terraform` via [`actions`](https://github.com/fiap-x-vcosta/actions)
+- `ci-dotnet` + `ci-terraform` no PR via [`actions`](https://github.com/fiap-x-vcosta/actions); SonarCloud também no `push` da `main`
 - `build-push` em push `main`
 - `tf-apply` / `tf-destroy` / `deploy` manuais (`deploy` smoke HTTPS `https://api.vcosta-fiap.online/bff/health`)
