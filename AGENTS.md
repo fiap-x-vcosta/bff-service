@@ -15,9 +15,9 @@ BFF do sistema FIAP X (`bff`). Org [`fiap-x-vcosta`](https://github.com/fiap-x-v
 | Peça | Papel |
 |------|--------|
 | `src/Domain` | Exceptions de domínio (sem SQL) |
-| `src/Application` | Options, ports, ProgressoReader, MediatR (auth proxy + videos) |
+| `src/Application` | Options, ports, ProgressoReader, MediatR (auth proxy + videos + meu plano) |
 | `src/Infrastructure` | Redis/`IDistributedCache`, gateways HTTP tipados |
-| `src/Api` | Controllers `Business/` (`auth`, `videos`), PathBase `/bff`, JWT, Problem Details |
+| `src/Api` | Controllers `Business/` (`auth`, `videos`, `meu-plano`), PathBase `/bff`, JWT, Problem Details |
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch) |
 | `tests/IntegrationTests` | HTTP health + 401 JWT sob `/bff` |
 | `terraform/` | Memorystore BASIC + Cloud Armor `bff-armor` + SM `bff-service-app-config` |

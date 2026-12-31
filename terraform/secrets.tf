@@ -5,9 +5,11 @@ locals {
     Downstream__Autenticacao__BaseUrl         = "http://autenticacao-service.fiap-x.svc.cluster.local"
     Downstream__Upload__BaseUrl               = "http://upload-service.fiap-x.svc.cluster.local"
     Downstream__Processamento__BaseUrl        = "http://processamento-api.fiap-x.svc.cluster.local"
+    Downstream__Assinatura__BaseUrl           = "http://assinatura-service.fiap-x.svc.cluster.local"
     Downstream__Autenticacao__TimeoutSeconds  = "5"
     Downstream__Upload__TimeoutSeconds        = "30"
     Downstream__Processamento__TimeoutSeconds = "3"
+    Downstream__Assinatura__TimeoutSeconds    = "5"
     Redis__ConnectionString                   = local.redis_connection
     Redis__UseInMemory                        = "false"
     ProgressCache__TtlSeconds                 = "3"

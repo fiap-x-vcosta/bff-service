@@ -27,6 +27,9 @@ public static class ServiceCollectionExtensions
             options.Map<BusinessRuleException>(StatusCodes.Status409Conflict, "Conflict");
             options.Map<ArgumentException>(StatusCodes.Status400BadRequest, "Bad Request");
             options.Map<UnauthorizedAccessException>(StatusCodes.Status401Unauthorized, "Unauthorized");
+            options.Map<DownstreamUnavailableException>(
+                StatusCodes.Status503ServiceUnavailable,
+                "Service Unavailable");
         });
 
         services.AddControllers(options =>

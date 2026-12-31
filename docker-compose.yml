@@ -29,6 +29,7 @@ services:
       Downstream__Autenticacao__BaseUrl: ${AUTH_BASE_URL:-http://host.docker.internal:8081}
       Downstream__Upload__BaseUrl: ${UPLOAD_BASE_URL:-http://host.docker.internal:8082}
       Downstream__Processamento__BaseUrl: ${PROCESSAMENTO_BASE_URL:-http://host.docker.internal:8083}
+      Downstream__Assinatura__BaseUrl: ${ASSINATURA_BASE_URL:-http://host.docker.internal:8088}
       ProgressCache__TtlSeconds: "3"
       Redis__ConnectionString: redis:6379
       Redis__UseInMemory: "false"
