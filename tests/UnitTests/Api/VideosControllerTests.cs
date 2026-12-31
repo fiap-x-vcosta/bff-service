@@ -21,12 +21,13 @@ public sealed class VideosControllerTests
         var sut = CreateSut(mediator.Object, withBearer: true);
 
         var result = await sut.CriarSessao(
-            new CriarSessaoUploadRequest { NomeOriginal = "a.mp4", ContentType = "video/mp4" },
+            new CriarSessaoUploadRequest { NomeOriginal = "a.mp4", ContentType = "video/mp4", TamanhoBytes = 1024 },
             CancellationToken.None);
 
         Assert.NotNull(result);
         mediator.Verify(m => m.Send(
-            It.Is<UploadVideoCommand>(c => c.NomeOriginal == "a.mp4" && c.ContentType == "video/mp4"),
+            It.Is<UploadVideoCommand>(c =>
+                c.NomeOriginal == "a.mp4" && c.ContentType == "video/mp4" && c.TamanhoBytes == 1024),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -58,16 +59,19 @@ public sealed class VideosControllerTests
         Assert.NotNull(await sut.Cancel(videoId, CancellationToken.None));
         Assert.NotNull(await sut.RetomarUpload(
             videoId,
-            new RetomarUploadRequest { ContentType = "video/mp4" },
+            new RetomarUploadRequest { ContentType = "video/mp4", TamanhoBytes = 2048 },
             CancellationToken.None));
         mediator.Verify(m => m.Send(
             It.Is<RetomarUploadCommand>(c =>
-                c.VideoId == videoId && c.ContentType == "video/mp4" && c.BearerToken == "Bearer tok"),
+                c.VideoId == videoId
+                && c.ContentType == "video/mp4"
+                && c.TamanhoBytes == 2048
+                && c.BearerToken == "Bearer tok"),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task RetomarUpload_NullBody_SendsNullContentType()
+    public async Task RetomarUpload_NullBody_SendsNulls()
     {
         var videoId = Guid.NewGuid();
         var mediator = new Mock<IMediator>();
@@ -77,7 +81,7 @@ public sealed class VideosControllerTests
 
         Assert.NotNull(await sut.RetomarUpload(videoId, null, CancellationToken.None));
         mediator.Verify(m => m.Send(
-            It.Is<RetomarUploadCommand>(c => c.VideoId == videoId && c.ContentType == null),
+            It.Is<RetomarUploadCommand>(c => c.VideoId == videoId && c.ContentType == null && c.TamanhoBytes == null),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

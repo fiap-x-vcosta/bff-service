@@ -7,6 +7,7 @@ public interface IUploadGateway
     Task<ProxyResult> CriarSessaoAsync(
         string? nomeOriginal,
         string? contentType,
+        long? tamanhoBytes,
         string bearerToken,
         CancellationToken cancellationToken);
 
@@ -29,6 +30,7 @@ public interface IUploadGateway
     Task<ProxyResult> RetomarUploadAsync(
         Guid videoId,
         string? contentType,
+        long? tamanhoBytes,
         string bearerToken,
         CancellationToken cancellationToken);
 }

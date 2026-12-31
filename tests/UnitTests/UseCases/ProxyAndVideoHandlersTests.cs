@@ -35,6 +35,7 @@ public sealed class ProxyAndVideoHandlersTests
         upload.Setup(u => u.CriarSessaoAsync(
                 "a.mp4",
                 "video/mp4",
+                1024L,
                 "Bearer t",
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
@@ -43,13 +44,13 @@ public sealed class ProxyAndVideoHandlersTests
             .ReturnsAsync(expected);
         upload.Setup(u => u.CancelarAsync(videoId, "Bearer t", It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
-        upload.Setup(u => u.RetomarUploadAsync(videoId, "video/mp4", "Bearer t", It.IsAny<CancellationToken>()))
+        upload.Setup(u => u.RetomarUploadAsync(videoId, "video/mp4", 2048L, "Bearer t", It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
 
         Assert.Same(
             expected,
             await new UploadVideoCommandHandler(upload.Object)
-                .Handle(new UploadVideoCommand("a.mp4", "video/mp4", "Bearer t"), CancellationToken.None));
+                .Handle(new UploadVideoCommand("a.mp4", "video/mp4", 1024L, "Bearer t"), CancellationToken.None));
         Assert.Same(
             expected,
             await new ObterThumbQueryHandler(upload.Object)
@@ -61,7 +62,7 @@ public sealed class ProxyAndVideoHandlersTests
         Assert.Same(
             expected,
             await new RetomarUploadCommandHandler(upload.Object)
-                .Handle(new RetomarUploadCommand(videoId, "video/mp4", "Bearer t"), CancellationToken.None));
+                .Handle(new RetomarUploadCommand(videoId, "video/mp4", 2048L, "Bearer t"), CancellationToken.None));
     }
 
     [Fact]

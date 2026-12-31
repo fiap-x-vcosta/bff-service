@@ -22,6 +22,7 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
             new UploadVideoCommand(
                 request?.NomeOriginal,
                 request?.ContentType,
+                request?.TamanhoBytes,
                 GetBearerToken()),
             cancellationToken);
 
@@ -93,7 +94,11 @@ public sealed class VideosController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
-            new RetomarUploadCommand(videoId, request?.ContentType, GetBearerToken()),
+            new RetomarUploadCommand(
+                videoId,
+                request?.ContentType,
+                request?.TamanhoBytes,
+                GetBearerToken()),
             cancellationToken);
         return ProxyActionResult.From(result);
     }
