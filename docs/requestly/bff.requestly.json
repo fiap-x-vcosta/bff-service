@@ -386,6 +386,53 @@
         }
       },
       "rank": "a5"
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000040",
+      "name": "04-meu-plano",
+      "type": "collection",
+      "parentId": "b1200001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a3",
+      "description": "Plano, limites e histórico mensal de uso (JWT)."
+    },
+    {
+      "id": "b1200001-0000-4000-8000-000000000041",
+      "name": "GET meu-plano",
+      "type": "api",
+      "parentId": "b1200001-0000-4000-8000-000000000040",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{bffBaseUrl}}/meu-plano",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Authorization",
+              "value": "Bearer {{token}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
     }
   ],
   "environments": [],

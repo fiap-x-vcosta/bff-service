@@ -12,6 +12,7 @@ public sealed class DownstreamAndRedisOptionsTests
         Assert.Equal(5, options.Autenticacao.TimeoutSeconds);
         Assert.Equal(5, options.Upload.TimeoutSeconds);
         Assert.Equal(5, options.Processamento.TimeoutSeconds);
+        Assert.Equal(5, options.Assinatura.TimeoutSeconds);
     }
 
     [Fact]

@@ -56,6 +56,14 @@ public static class ServiceCollectionExtensions
             services,
             configuration,
             static o => o.Processamento);
+        AddGatewayHttpClient<IAssinaturaGateway, AssinaturaGateway>(
+            services,
+            configuration,
+            static o => o.Assinatura);
+        AddGatewayHttpClient<IUsoUploadGateway, UsoUploadGateway>(
+            services,
+            configuration,
+            static o => new ServiceEndpointOptions { BaseUrl = o.Upload.BaseUrl });
 
         return services;
     }

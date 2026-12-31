@@ -6,7 +6,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) (RNF04, [ADR 0
 
 ## Escopo
 
-- Agrega `autenticacao`, `upload` e `processamento-api` via HTTP interno (gateways tipados)
+- Agrega `autenticacao`, `upload`, `processamento-api` e `assinatura` via HTTP interno (gateways tipados)
 - Redis próprio (compose / Memorystore BASIC) — cache-aside de progresso (TTL default **3s**)
 - Rate limit na borda: **Cloud Armor** global + `GCPBackendPolicy` no Service `bff` (exigido pelo Gateway `gke-l7-global-external-managed`); **não** há rate limit no compose local
 - **Sem** Cloud SQL; **sem** Pub/Sub; **sem** buckets de mídia
@@ -20,6 +20,7 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | Método | Path público | Notas |
 |--------|--------------|--------|
 | GET | `/bff/health` | Liveness |
+| GET | `/bff/meu-plano` | Plano, limites e histórico mensal de uso do usuário (JWT); ver [Meu Plano](#meu-plano) |
 | POST | `/bff/auth/registro` | Proxy → `autenticacao` |
 | POST | `/bff/auth/login` | Proxy → `autenticacao` |
 | GET | `/bff/.well-known/jwks.json` | Proxy → `autenticacao` |
@@ -30,6 +31,26 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | GET | `/bff/videos/{id}/thumbs/{index}` | Proxy thumb |
 | POST | `/bff/videos/{id}/cancelamento` | Proxy cancelamento |
 | POST | `/bff/videos/{id}/retomada-upload` | Nova URL assinada para envio interrompido; corpo `contentType` e `tamanhoBytes` |
+
+### Meu Plano
+
+`GET /bff/meu-plano` junta os limites e o histórico do `assinatura` ao uso mensal do `upload` ([RF29](https://github.com/fiap-x-vcosta/docs/blob/main/especificacao/02_requisitos-funcionais.md)):
+
+```json
+{
+  "plano": "padrao",
+  "maxVideoMb": 1024,
+  "maxUploadMbMes": 20480,
+  "meses": [
+    { "mes": "2026-02", "plano": "padrao", "maxUploadMbMes": 20480, "bytesEnviados": 52428800 },
+    { "mes": "2026-01", "plano": "minimo", "maxUploadMbMes": 2048, "bytesEnviados": 0 }
+  ]
+}
+```
+
+- `meses`: até 12, em UTC, do corrente ao mais antigo, desde a criação da assinatura
+- cada mês traz o plano e o volume vigentes ao fim dele
+- se `upload` ou `assinatura` falhar, ou o usuário não tiver assinatura: **503**
 
 ### CORS (front)
 
@@ -43,6 +64,7 @@ Headers permitidos: `Authorization`, `Content-Type`. Métodos: `GET`, `POST`. Se
 ### Timeouts e falha parcial (vigente)
 
 - Timeout HTTP default de progresso/`processamento`: **3s** (`Downstream:Processamento:TimeoutSeconds`).
+- `GET /bff/meu-plano`: **5s** por chamada ao `assinatura` (`Downstream:Assinatura:TimeoutSeconds`) e ao uso do `upload`; sem resposta parcial.
 - Sessão de upload usa timeout curto (default **30s**); o PUT da mídia vai ao storage, não ao `bff`.
 - Na listagem, se Redis/`processamento-api` falhar para um item `extraindo frames`, o item segue na página com **`progresso: null`** (HTTP 200 da lista). Progresso N/total só enriquece `ExtraindoFrames` (em `CriandoZip` a UI usa indicador indeterminado).
 - Thumbs na lista são reescritas de `/upload/videos/...` para `/bff/videos/...`.

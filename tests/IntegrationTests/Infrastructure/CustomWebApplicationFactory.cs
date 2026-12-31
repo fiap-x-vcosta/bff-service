@@ -18,6 +18,7 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("Downstream__Autenticacao__BaseUrl", "http://localhost:8081");
         Environment.SetEnvironmentVariable("Downstream__Upload__BaseUrl", "http://localhost:8082");
         Environment.SetEnvironmentVariable("Downstream__Processamento__BaseUrl", "http://localhost:8083");
+        Environment.SetEnvironmentVariable("Downstream__Assinatura__BaseUrl", "http://localhost:8088");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

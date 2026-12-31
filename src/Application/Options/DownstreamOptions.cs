@@ -9,6 +9,8 @@ public sealed class DownstreamOptions
     public ServiceEndpointOptions Upload { get; init; } = new();
 
     public ServiceEndpointOptions Processamento { get; init; } = new();
+
+    public ServiceEndpointOptions Assinatura { get; init; } = new();
 }
 
 public sealed class ServiceEndpointOptions

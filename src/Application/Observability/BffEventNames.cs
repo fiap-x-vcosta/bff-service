@@ -6,5 +6,7 @@ public static class BffEventNames
 
     public const string ProgressoUpstreamFalhou = "bff.progresso.upstream_falhou";
 
+    public const string MeuPlanoUpstreamFalhou = "bff.meu_plano.upstream_falhou";
+
     public const string HostFatal = "bff.host.fatal";
 }
