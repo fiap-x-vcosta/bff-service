@@ -23,12 +23,13 @@ A API usa `UsePathBase("/bff")`. Exemplos:
 | POST | `/bff/auth/registro` | Proxy → `autenticacao` |
 | POST | `/bff/auth/login` | Proxy → `autenticacao` |
 | GET | `/bff/.well-known/jwks.json` | Proxy → `autenticacao` |
-| POST | `/bff/videos` | Sessão de upload (JWT) → `upload`; resposta com `videoId` + URL assinada; **sem** proxy do arquivo ([ADR 006](https://github.com/fiap-x-vcosta/docs/blob/main/adrs/006-upload-url-assinada-finalize.md)) |
+| POST | `/bff/videos` | Sessão de upload (JWT) → `upload`; corpo `nomeOriginal`, `contentType` e `tamanhoBytes`; resposta com `videoId` + URL assinada; **sem** proxy do arquivo ([ADR 006](https://github.com/fiap-x-vcosta/docs/blob/main/adrs/006-upload-url-assinada-finalize.md)) |
 | GET | `/bff/videos` | Lista `upload` (`limit`/`cursor`/`sort`/`nome`/`status`) + progresso cache-aside; `prevCursor`/`totalCount`/`totalPages` |
 | GET | `/bff/videos/{id}/progresso` | Progresso via Redis/`processamento-api` |
 | GET | `/bff/videos/{id}/download` | URL assinada do zip |
 | GET | `/bff/videos/{id}/thumbs/{index}` | Proxy thumb |
 | POST | `/bff/videos/{id}/cancelamento` | Proxy cancelamento |
+| POST | `/bff/videos/{id}/retomada-upload` | Nova URL assinada para envio interrompido; corpo `contentType` e `tamanhoBytes` |
 
 ### CORS (front)
 

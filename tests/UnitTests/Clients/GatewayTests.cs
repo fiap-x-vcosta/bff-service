@@ -159,10 +159,10 @@ public sealed class GatewayTests
         var sut = new UploadGateway(http);
 
         var videoId = Guid.NewGuid();
-        var upload = await sut.CriarSessaoAsync("a.mp4", "video/mp4", "Bearer x", CancellationToken.None);
+        var upload = await sut.CriarSessaoAsync("a.mp4", "video/mp4", 1024L, "Bearer x", CancellationToken.None);
         var thumb = await sut.GetThumbAsync(videoId, 0, "Bearer x", CancellationToken.None);
         var cancel = await sut.CancelarAsync(videoId, "Bearer x", CancellationToken.None);
-        var retomar = await sut.RetomarUploadAsync(videoId, "video/mp4", "Bearer x", CancellationToken.None);
+        var retomar = await sut.RetomarUploadAsync(videoId, "video/mp4", 2048L, "Bearer x", CancellationToken.None);
 
         Assert.Equal(202, upload.StatusCode);
         Assert.Equal(202, thumb.StatusCode);
@@ -282,9 +282,52 @@ public sealed class GatewayTests
         using var http = CreateClient(handler, "http://upload/");
         var sut = new UploadGateway(http);
 
-        var result = await sut.CriarSessaoAsync(null, null, "tok", CancellationToken.None);
+        var result = await sut.CriarSessaoAsync(null, null, null, "tok", CancellationToken.None);
 
         Assert.Equal(202, result.StatusCode);
+    }
+
+    [Fact]
+    public async Task UploadGateway_SessaoERetomada_EnviamTamanhoBytes()
+    {
+        var bodies = new List<string>();
+        var handler = new StubHandler((request, _) =>
+        {
+            using var reader = new StreamReader(request.Content!.ReadAsStream());
+            bodies.Add(reader.ReadToEnd());
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([]) };
+        });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+
+        await sut.CriarSessaoAsync("a.mp4", "video/mp4", 1024L, "tok", CancellationToken.None);
+        await sut.RetomarUploadAsync(Guid.NewGuid(), "video/mp4", 2048L, "tok", CancellationToken.None);
+
+        Assert.Equal(
+            """{"nomeOriginal":"a.mp4","contentType":"video/mp4","tamanhoBytes":1024}""",
+            bodies[0]);
+        Assert.Equal("""{"contentType":"video/mp4","tamanhoBytes":2048}""", bodies[1]);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest)]
+    [InlineData(HttpStatusCode.UnprocessableEntity)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task UploadGateway_CriarSessao_RepassaErroDoUpload(HttpStatusCode statusCode)
+    {
+        const string problem = """{"title":"Limite do plano excedido"}""";
+        var handler = new StubHandler((_, _) =>
+            new HttpResponseMessage(statusCode)
+            {
+                Content = new StringContent(problem, Encoding.UTF8, "application/problem+json")
+            });
+        using var http = CreateClient(handler, "http://upload/");
+        var sut = new UploadGateway(http);
+
+        var result = await sut.CriarSessaoAsync("a.mp4", "video/mp4", 1024L, "tok", CancellationToken.None);
+
+        Assert.Equal((int)statusCode, result.StatusCode);
+        Assert.Equal(problem, Encoding.UTF8.GetString(result.Body));
     }
 
     private static HttpClient CreateClient(HttpMessageHandler handler, string baseAddress)

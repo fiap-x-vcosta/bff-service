@@ -7,6 +7,7 @@ namespace Application.UseCases.Videos;
 public sealed record RetomarUploadCommand(
     Guid VideoId,
     string? ContentType,
+    long? TamanhoBytes,
     string BearerToken) : IRequest<ProxyResult>;
 
 public sealed class RetomarUploadCommandHandler(IUploadGateway upload)
@@ -16,6 +17,7 @@ public sealed class RetomarUploadCommandHandler(IUploadGateway upload)
         upload.RetomarUploadAsync(
             request.VideoId,
             request.ContentType,
+            request.TamanhoBytes,
             request.BearerToken,
             cancellationToken);
 }

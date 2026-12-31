@@ -209,7 +209,7 @@
           "pathVariables": [],
           "body": {
             "contentType": "application/json",
-            "raw": "{\n  \"nomeOriginal\": \"sample.mp4\",\n  \"contentType\": \"video/mp4\"\n}"
+            "raw": "{\n  \"nomeOriginal\": \"sample.mp4\",\n  \"contentType\": \"video/mp4\",\n  \"tamanhoBytes\": 10485760\n}"
           },
           "contentType": "application/json"
         },

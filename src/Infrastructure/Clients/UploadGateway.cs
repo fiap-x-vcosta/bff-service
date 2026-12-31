@@ -11,6 +11,7 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
     public async Task<ProxyResult> CriarSessaoAsync(
         string? nomeOriginal,
         string? contentType,
+        long? tamanhoBytes,
         string bearerToken,
         CancellationToken cancellationToken)
     {
@@ -18,7 +19,8 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
         request.Content = JsonContent.Create(new
         {
             nomeOriginal,
-            contentType
+            contentType,
+            tamanhoBytes
         });
         HttpProxy.SetBearer(request, bearerToken);
         return await HttpProxy.SendAsync(http, request, cancellationToken);
@@ -159,13 +161,14 @@ public sealed class UploadGateway(HttpClient http) : IUploadGateway
     public async Task<ProxyResult> RetomarUploadAsync(
         Guid videoId,
         string? contentType,
+        long? tamanhoBytes,
         string bearerToken,
         CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
             $"upload/videos/{videoId:D}/retomada-upload");
-        request.Content = JsonContent.Create(new { contentType });
+        request.Content = JsonContent.Create(new { contentType, tamanhoBytes });
         HttpProxy.SetBearer(request, bearerToken);
         return await HttpProxy.SendAsync(http, request, cancellationToken);
     }
